@@ -6,58 +6,66 @@ route, viewport, request ID, and console/network evidence.
 
 ## Author rubric
 
-- [ ] Create or edit a problem and select `RUBRIC_HUMAN`.
-- [ ] Confirm a structured rubric appears instead of a generic configuration.
-- [ ] Add multiple criteria and verify stable IDs, English text, maximum points,
+- [x] Create or edit a problem and select `RUBRIC_HUMAN`.
+- [x] Confirm a structured rubric appears instead of a generic configuration.
+- [x] Add multiple criteria and verify stable IDs, English text, maximum points,
   zero/max performance levels, optional guidance, and exemplar inputs persist.
-- [ ] Confirm Vietnamese rubric text may remain pending.
-- [ ] Confirm invalid/missing levels, duplicate IDs/points, weight total other
+  TODO: fix auto-unfocus in some text fields.
+- [x] Confirm Vietnamese rubric text may remain pending.
+- [x] Confirm invalid/missing levels, duplicate IDs/points, weight total other
   than `1.0`, and pass thresholds outside `0`–`1` block validation/publication.
-- [ ] Set a non-default threshold, publish, then edit a successor revision and
+  TODO: allow adding performance levels in criterion.
+  SUGGESTION: add score converter from raw score to 0-1 scale.
+- [x] Set a non-default threshold, publish, then edit a successor revision and
   confirm the public snapshot remains unchanged.
 
 ## Learner submission
 
-- [ ] Submit a human-scored answer and see “Pending assessment” without a pass,
+- [x] Submit a human-scored answer and see “Pending assessment” without a pass,
   completion, or learning-evidence claim.
-- [ ] Submit a mixed automated/human problem and confirm the request completes
+- [x] Submit a mixed automated/human problem and confirm the request completes
   once without exposing hidden answers or private rubric guidance.
-- [ ] Open `/submissions`; confirm the problem, pending status, time, and link
+- [x] Open `/submissions`; confirm the problem, pending status, time, and link
   are present only on this device.
-- [ ] Open the result link; confirm the submitted answer is visible and the
+- [x] Open the result link; confirm the submitted answer is visible and the
   private receipt is absent from the URL, page, logs, and network response.
-- [ ] Copy the result URL to a clean browser and confirm the uniform unavailable
+- [x] Copy the result URL to a clean browser and confirm the uniform unavailable
   state does not disclose whether the attempt exists.
-- [ ] Disable or corrupt local storage and confirm submission still works with a
+- [x] Disable or corrupt local storage and confirm submission still works with a
   clear limitation and no server-side identity fallback.
 
 ## Studio assessment
 
-- [ ] Open `/author/assessments`; confirm Pending is oldest-first and Assessed
+- [x] Open `/author/assessments`; confirm Pending is oldest-first and Assessed
   history is distinct from editorial review.
-- [ ] Open an assessment and verify the exact submitted answer and published
+  TODO: Add page manager
+- [x] Open an assessment and verify the exact submitted answer and published
   snapshot rubric are shown.
-- [ ] Confirm completion is disabled until every criterion has one level.
-- [ ] Complete an assessment without comments and verify it succeeds.
-- [ ] Confirm the final weighted score uses stored automated results and the
+- [x] Confirm completion is disabled until every criterion has one level.
+- [x] Complete an assessment without comments and verify it succeeds.
+- [x] Confirm the final weighted score uses stored automated results and the
   published threshold; automated evaluation must not rerun.
-- [ ] Open the learner result and confirm criterion labels, selected levels,
+- [x] Open the learner result and confirm criterion labels, selected levels,
   points, optional feedback, total score, and pass status are learner-safe.
-- [ ] Confirm passed results update local task status to `COMPLETED`; failed
+- [x] Confirm passed results update local task status to `COMPLETED`; failed
   results remain `ATTEMPTED`; no screen says `MASTERED`.
 
 ## Corrections, isolation, and accessibility
 
-- [ ] Correct an assessment; require a reason and confirm the original decision
+- [x] Correct an assessment; require a reason and confirm the original decision
   remains in history.
-- [ ] Submit two concurrent corrections and confirm the stale one is rejected
+- [x] Submit two concurrent corrections and confirm the stale one is rejected
   with a recoverable conflict message.
-- [ ] Publish a new problem revision after submission and confirm pending and
+- [x] Publish a new problem revision after submission and confirm pending and
   completed assessments still use the original snapshot rubric and threshold.
 - [ ] Verify keyboard order, visible focus, labels, radio grouping, status text,
   and 200% zoom on queue, assessment detail, history, and learner result pages.
+  FAIL (200% zoom / 640x800): `/author/assessments/<attemptId>` (Studio) and `/submissions/<attemptId>` (Learn) force horizontal page scrolling because the `<pre>` answer block does not wrap or scroll internally.
+  NOTE: `/submissions` and `/submissions/<attemptId>` (Learn) render nested `<main>` landmarks (`<main id="main-content"><main class="submission-page">`), and `/submissions` rows render title, status, and `<time>` without spacing/separator.
 - [ ] Confirm mobile layouts do not force desktop tables or horizontal page
   scrolling and status is never communicated by color alone.
+  FAIL (360x800): `/author/assessments` (Studio) forces the desktop `<table>` (451.63px wide in 345px `<main>`), clipping the `SUBMITTED` column and causing horizontal page scrolling.
+  FAIL (360x800): `/author/assessments/<attemptId>` (Studio) and `/submissions/<attemptId>` (Learn) force horizontal page scrolling due to the uncontained `<pre>` answer block.
 
 ## Quality evidence
 
