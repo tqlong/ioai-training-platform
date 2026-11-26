@@ -1,7 +1,7 @@
- 'use client';
+'use client';
 
 import type { PublicProblemList, PublicProblemQuery } from '@ioai/api-client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import {
   LearningGuidance,
@@ -43,8 +43,65 @@ export function ProblemDiscovery({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [progress, setProgress] = useState<LearnerProgress['problems']>({});
   const [storageUnavailable, setStorageUnavailable] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState(query.topic ?? '');
+  const [topicDropdownOpen, setTopicDropdownOpen] = useState(false);
+  const [topicSearch, setTopicSearch] = useState('');
   const openFiltersButton = useRef<HTMLButtonElement>(null);
   const firstFilter = useRef<HTMLInputElement>(null);
+  const moreFiltersRef = useRef<HTMLDetailsElement>(null);
+  const topicPickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setSelectedTopic(query.topic ?? '');
+  }, [query.topic]);
+
+  useEffect(() => {
+    if (!topicDropdownOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (topicPickerRef.current && !topicPickerRef.current.contains(event.target as Node)) {
+        setTopicDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [topicDropdownOpen]);
+
+  const closeFilters = () => {
+    setFiltersOpen(false);
+    if (moreFiltersRef.current) {
+      moreFiltersRef.current.open = false;
+    }
+    setTopicDropdownOpen(false);
+    openFiltersButton.current?.focus();
+  };
+
+  const handleSheetKeyDown = (event: ReactKeyboardEvent<HTMLFormElement>) => {
+    if (!filtersOpen) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeFilters();
+      return;
+    }
+    if (event.key === 'Tab') {
+      const container = event.currentTarget;
+      const controls = Array.from(
+        container.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary'
+        )
+      ).filter((el) => el.tabIndex !== -1 && !el.hasAttribute('disabled'));
+      if (!controls.length) return;
+      const first = controls[0]!;
+      const last = controls[controls.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  };
+
   useEffect(() => {
     if (filtersOpen) firstFilter.current?.focus();
   }, [filtersOpen]);
@@ -72,6 +129,17 @@ export function ProblemDiscovery({
     ...vocabulary.taskTypes,
     ...vocabulary.computeTiers,
   ].map((item) => [item.code, item.label]));
+
+  const pageSize = query.pageSize ?? 25;
+  const totalPages = Math.ceil(resultCount / pageSize);
+  const currentPage = query.page ?? 1;
+
+  const filteredTopics = vocabulary.topics.filter((topic) => {
+    if (!topicSearch.trim()) return true;
+    const term = topicSearch.toLowerCase().trim();
+    const path = topicPath(topic, vocabulary.topics).toLowerCase();
+    return topic.code.toLowerCase().includes(term) || topic.label.toLowerCase().includes(term) || path.includes(term);
+  });
 
   return (
     <section className="problem-library" aria-labelledby="problems-heading">
@@ -126,19 +194,19 @@ export function ProblemDiscovery({
       <form
         id="problem-filters"
         className={filtersOpen ? 'filter-bar filter-sheet-open' : 'filter-bar'}
-        role="search"
+        role={filtersOpen ? 'dialog' : 'search'}
+        aria-modal={filtersOpen ? 'true' : undefined}
+        aria-labelledby={filtersOpen ? 'filter-sheet-title' : undefined}
+        onKeyDown={handleSheetKeyDown}
         action="/problems"
         method="get"
       >
         <div className="filter-sheet-heading">
-          <strong>Filter problems</strong>
+          <strong id="filter-sheet-title">Filter problems</strong>
           <button
             type="button"
             aria-label="Close filters"
-            onClick={() => {
-              setFiltersOpen(false);
-              openFiltersButton.current?.focus();
-            }}
+            onClick={closeFilters}
           >Close</button>
         </div>
         <input type="hidden" name="stage" value={query.stage} />
@@ -152,22 +220,95 @@ export function ProblemDiscovery({
             placeholder="Titles, objectives, topics…"
           />
         </label>
-        <label>
-          <span>Topic</span>
-          <input
-            name="topic"
-            list="topic-options"
-            defaultValue={query.topic}
-            placeholder="Search topic hierarchy"
-          />
-        </label>
-        <datalist id="topic-options">
-          {vocabulary.topics.map((topic) => (
-            <option key={topic.code} value={topic.code}>
-              {topicPath(topic, vocabulary.topics)}
-            </option>
-          ))}
-        </datalist>
+        <div className="topic-picker-container" ref={topicPickerRef}>
+          <label htmlFor="topic-select">
+            <span>Topic</span>
+          </label>
+          <div className="topic-input-wrap">
+            <input
+              id="topic-select"
+              name="topic"
+              role="combobox"
+              aria-expanded={topicDropdownOpen}
+              aria-haspopup="listbox"
+              value={selectedTopic}
+              onChange={(e) => {
+                setSelectedTopic(e.target.value);
+                setTopicSearch(e.target.value);
+                setTopicDropdownOpen(true);
+              }}
+              onClick={() => {
+                setTopicSearch('');
+                setTopicDropdownOpen(true);
+              }}
+              onFocus={(e) => {
+                e.target.select();
+                setTopicSearch('');
+                setTopicDropdownOpen(true);
+              }}
+              placeholder="Search topic hierarchy"
+              autoComplete="off"
+            />
+            {selectedTopic ? (
+              <button
+                type="button"
+                className="topic-clear-btn"
+                aria-label="Clear topic selection"
+                onClick={() => {
+                  setSelectedTopic('');
+                  setTopicSearch('');
+                }}
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
+          {topicDropdownOpen ? (
+            <div className="topic-picker-dropdown" role="dialog" aria-label="Topic hierarchy">
+              <div className="topic-dropdown-search">
+                <input
+                  type="search"
+                  placeholder="Filter topics…"
+                  value={topicSearch}
+                  onChange={(e) => setTopicSearch(e.target.value)}
+                  autoFocus
+                />
+              </div>
+              <div className="topic-dropdown-list" role="listbox">
+                <button
+                  type="button"
+                  className={!selectedTopic ? 'topic-item active' : 'topic-item'}
+                  onClick={() => {
+                    setSelectedTopic('');
+                    setTopicSearch('');
+                    setTopicDropdownOpen(false);
+                  }}
+                >
+                  All topics
+                </button>
+                {filteredTopics.map((topic) => {
+                  const path = topicPath(topic, vocabulary.topics);
+                  const isSelected = selectedTopic === topic.code;
+                  return (
+                    <button
+                      key={topic.code}
+                      type="button"
+                      className={isSelected ? 'topic-item active' : 'topic-item'}
+                      onClick={() => {
+                        setSelectedTopic(topic.code);
+                        setTopicSearch('');
+                        setTopicDropdownOpen(false);
+                      }}
+                    >
+                      <span>{path}</span>
+                      {isSelected ? <span className="check" aria-hidden="true">✓</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+        </div>
         <label>
           <span>Difficulty</span>
           <select name="difficulty" defaultValue={query.difficulty ?? ''}>
@@ -182,7 +323,7 @@ export function ProblemDiscovery({
             {vocabulary.taskTypes.map(option)}
           </select>
         </label>
-        <details>
+        <details ref={moreFiltersRef}>
           <summary>More filters</summary>
           <div className="more-filters">
             <label>
@@ -226,6 +367,15 @@ export function ProblemDiscovery({
                 <option value="TITLE">Title</option>
               </select>
             </label>
+            <button
+              type="button"
+              className="collapse-more-filters"
+              onClick={() => {
+                if (moreFiltersRef.current) moreFiltersRef.current.open = false;
+              }}
+            >
+              Collapse extra filters
+            </button>
           </div>
         </details>
         <label className="checkbox-field">
@@ -234,7 +384,7 @@ export function ProblemDiscovery({
             name="include_subtopics"
             value="true"
             defaultChecked={query.includeSubtopics}
-            disabled={!query.topic}
+            disabled={!selectedTopic.trim()}
           />
           <span>Include subtopics</span>
         </label>
@@ -265,12 +415,58 @@ export function ProblemDiscovery({
 
       <div className="results-placeholder" aria-label="Published problem results">
         {items.length ? (
-          <ProblemResultsTable
-            items={items}
-            labels={labels}
-            returnUrl={queryParams.size ? `/problems?${queryParams}` : '/problems'}
-            progress={progress}
-          />
+          <>
+            <ProblemResultsTable
+              items={items}
+              labels={labels}
+              returnUrl={queryParams.size ? `/problems?${queryParams}` : '/problems'}
+              progress={progress}
+            />
+            {totalPages > 1 ? (
+              <nav className="pagination" aria-label="Pagination">
+                {currentPage > 1 ? (
+                  <a
+                    className="pagination-prev"
+                    href={withParameter(queryParams, 'page', String(currentPage - 1))}
+                    aria-label="Previous page"
+                  >
+                    Previous
+                  </a>
+                ) : (
+                  <span className="pagination-prev disabled" aria-disabled="true">Previous</span>
+                )}
+                <span className="pagination-pages" aria-label="Page list">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                    pageNum === currentPage ? (
+                      <span key={pageNum} className="pagination-page active" aria-current="page">
+                        {pageNum}
+                      </span>
+                    ) : (
+                      <a
+                        key={pageNum}
+                        className="pagination-page"
+                        href={withParameter(queryParams, 'page', String(pageNum))}
+                        aria-label={`Page ${pageNum}`}
+                      >
+                        {pageNum}
+                      </a>
+                    )
+                  ))}
+                </span>
+                {currentPage < totalPages ? (
+                  <a
+                    className="pagination-next"
+                    href={withParameter(queryParams, 'page', String(currentPage + 1))}
+                    aria-label="Next page"
+                  >
+                    Next
+                  </a>
+                ) : (
+                  <span className="pagination-next disabled" aria-disabled="true">Next</span>
+                )}
+              </nav>
+            ) : null}
+          </>
         ) : (
           <div className="empty-results" role="status" aria-label="No matching problems">
             <h2>No published problems match</h2>
@@ -325,9 +521,15 @@ const withParameter = (
   value: string,
 ): string => {
   const next = new URLSearchParams(current);
-  next.set(key, value);
-  next.delete('page');
-  return `/problems?${next.toString()}`;
+  if (key === 'page') {
+    if (value === '1') next.delete('page');
+    else next.set('page', value);
+  } else {
+    next.set(key, value);
+    next.delete('page');
+  }
+  const suffix = next.toString();
+  return suffix ? `/problems?${suffix}` : '/problems';
 };
 
 const withoutParameter = (current: URLSearchParams, key: string): string => {

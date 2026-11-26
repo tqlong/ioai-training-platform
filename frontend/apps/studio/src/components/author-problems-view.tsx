@@ -151,11 +151,9 @@ export function AuthorProblemsView({
     };
   }, [openMenuId]);
 
-  // Handle Focus Trap, Escape and body scroll for History Drawer
+  // Handle Focus Trap and Escape for History Drawer (scroll lock is owned by RevisionHistoryModal)
   useEffect(() => {
     if (!activeHistoryProblemId) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const focusableSelector = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -198,7 +196,6 @@ export function AuthorProblemsView({
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.clearTimeout(focusTimer);
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeHistoryProblemId]);
@@ -500,7 +497,10 @@ export function AuthorProblemsView({
                                 <button
                                   className="action-menu-item action-menu-danger"
                                   onClick={(event) => {
-                                    archiveTrigger.current = event.currentTarget;
+                                    const menuBtn = event.currentTarget
+                                      .closest('.row-actions-menu-container')
+                                      ?.querySelector<HTMLButtonElement>('.action-menu-trigger-btn');
+                                    archiveTrigger.current = menuBtn ?? event.currentTarget;
                                     setArchiveTarget(latest);
                                     setOpenMenuId(null);
                                   }}

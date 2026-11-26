@@ -19,7 +19,10 @@ export const issueTarget = (section: string, path: string): string => {
     'content.summary.en': 'field-content-summary-en',
     'content.summary.vi': 'field-content-summary-vi',
     'response.response_type': 'field-response-response-type',
+    'response.signature': 'field-response-signature',
+    'response.starter_code': 'field-response-starter-code',
     'scoring.response_type': 'response-scoring',
+    'scoring.pass_threshold': 'field-scoring-pass-threshold',
     'metadata.expected_minutes': 'field-metadata-expected-minutes',
     'metadata.stage': 'field-metadata-pathway-stage',
     'metadata.task_type': 'field-metadata-task-type',
@@ -28,18 +31,34 @@ export const issueTarget = (section: string, path: string): string => {
   };
   if (exact[path]) return exact[path];
   if (/^content\.objectives\.0\.en$/.test(path)) return 'field-content-learning-objective-en';
+  const weightMatch = path.match(/^scoring\.components\.(\d+)\.weight$/);
+  if (weightMatch) return `field-scoring-components-${weightMatch[1]}-weight`;
+  const rubricTextMatch = path.match(
+    /^scoring\.components\.(\d+)\.rubric\.criteria\.(\d+)\.(title|description)\.en$/,
+  );
+  if (rubricTextMatch) {
+    return `field-scoring-components-${rubricTextMatch[1]}-rubric-criteria-${rubricTextMatch[2]}-${rubricTextMatch[3]}-en`;
+  }
+  const rubricLevelMatch = path.match(
+    /^scoring\.components\.(\d+)\.rubric\.criteria\.(\d+)\.levels\.(\d+)$/,
+  );
+  if (rubricLevelMatch) {
+    return `field-scoring-components-${rubricLevelMatch[1]}-rubric-criteria-${rubricLevelMatch[2]}-levels-${rubricLevelMatch[3]}-description-en`;
+  }
   return anchors[section];
 };
 
 export function ValidationPanel({
   report,
   onValidate,
+  onSelectIssue,
   isValidating = false,
   isDirty = false,
   validationFailed = false,
 }: {
   report: ValidationReport | null;
   onValidate?: () => void;
+  onSelectIssue?: (targetId: string) => void;
   isValidating?: boolean;
   isDirty?: boolean;
   validationFailed?: boolean;
@@ -199,6 +218,7 @@ export function ValidationPanel({
                       firstError={report.errors[0]}
                       heading={`Errors (${errors.length})`}
                       issues={errors}
+                      onSelectIssue={onSelectIssue}
                       section={section}
                     />
                   )}
@@ -208,6 +228,7 @@ export function ValidationPanel({
                       firstError={report.errors[0]}
                       heading={`Warnings (${warnings.length})`}
                       issues={warnings}
+                      onSelectIssue={onSelectIssue}
                       section={section}
                     />
                   )}
@@ -221,12 +242,13 @@ export function ValidationPanel({
   );
 }
 
-function IssueGroup({ heading, issues, section, firstBlocker, firstError }: {
+function IssueGroup({ heading, issues, section, firstBlocker, firstError, onSelectIssue }: {
   heading: string;
   issues: ValidationReport['errors'];
   section: string;
   firstBlocker: RefObject<HTMLAnchorElement>;
   firstError: ValidationReport['errors'][number] | undefined;
+  onSelectIssue?: (targetId: string) => void;
 }) {
   // Group issues by (code, message) to aggregate repetitive occurrences
   const groupedIssues = issues.reduce((acc, issue) => {
@@ -247,9 +269,17 @@ function IssueGroup({ heading, issues, section, firstBlocker, firstError }: {
           if (group.length === 1) {
             const issue = firstItem;
             const isFirst = issue === firstError;
+            const targetId = issueTarget(section, issue.field_path);
             return (
               <li data-severity={issue.severity} key={`${issue.code}-${issue.field_path}`}>
-                <a href={`#${issueTarget(section, issue.field_path)}`} ref={isFirst ? firstBlocker : undefined}>
+                <a
+                  href={`#${targetId}`}
+                  onClick={onSelectIssue ? (event) => {
+                    event.preventDefault();
+                    onSelectIssue(targetId);
+                  } : undefined}
+                  ref={isFirst ? firstBlocker : undefined}
+                >
                   <span aria-hidden="true" className="severity-icon">{isError ? '✖' : '⚠'}</span>{' '}
                   <span className="severity-label">{isError ? 'Error:' : 'Warning:'}</span> {issue.message}{' '}
                   <span className="validation-path">({issue.field_path})</span>
@@ -270,9 +300,17 @@ function IssueGroup({ heading, issues, section, firstBlocker, firstError }: {
                 <ul className="aggregated-paths-list">
                   {group.map((item) => {
                     const isFirst = item === firstError;
+                    const targetId = issueTarget(section, item.field_path);
                     return (
                       <li key={item.field_path}>
-                        <a href={`#${issueTarget(section, item.field_path)}`} ref={isFirst ? firstBlocker : undefined}>
+                        <a
+                          href={`#${targetId}`}
+                          onClick={onSelectIssue ? (event) => {
+                            event.preventDefault();
+                            onSelectIssue(targetId);
+                          } : undefined}
+                          ref={isFirst ? firstBlocker : undefined}
+                        >
                           <span className="validation-path">({item.field_path})</span>
                         </a>
                       </li>

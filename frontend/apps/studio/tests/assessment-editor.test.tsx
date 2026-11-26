@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { AssessmentEditor, emptyAssessmentDraft, type AssessmentDraft } from '../src/components/assessment-editor';
@@ -125,5 +126,59 @@ describe('response and scoring editor', () => {
     expect(value.scoring.components[0]?.configuration).toMatchObject({
       criteria: [{ maximum_points: '1', levels: [{ points: '0' }, { points: '1' }] }],
     });
+  });
+
+  it('preserves input focus when editing stable IDs in rubric, quiz choices, and tests', () => {
+    function StatefulAssessmentEditor({ initial }: { initial: AssessmentDraft }) {
+      const [draft, setDraft] = useState(initial);
+      return <AssessmentEditor onChange={setDraft} value={draft} />;
+    }
+
+    const rubricDraft = emptyAssessmentDraft('SHORT_ANSWER');
+    rubricDraft.scoring.components[0] = {
+      method: 'RUBRIC_HUMAN',
+      weight: '1.0',
+      configuration: {
+        criteria: [{
+          id: 'criterion-1',
+          title: { en: '', vi: '', en_state: 'PENDING', vi_state: 'PENDING' },
+          description: { en: '', vi: '', en_state: 'PENDING', vi_state: 'PENDING' },
+          maximum_points: '1',
+          levels: [
+            { id: 'not-yet', label: { en: 'Not yet', vi: '', en_state: 'COMPLETE', vi_state: 'PENDING' }, description: { en: '', vi: '', en_state: 'PENDING', vi_state: 'PENDING' }, points: '0' },
+            { id: 'complete', label: { en: 'Complete', vi: '', en_state: 'COMPLETE', vi_state: 'PENDING' }, description: { en: '', vi: '', en_state: 'PENDING', vi_state: 'PENDING' }, points: '1' },
+          ],
+        }],
+        reviewer_guidance: null,
+        exemplar: null,
+      },
+    };
+
+    const { unmount } = render(<StatefulAssessmentEditor initial={rubricDraft} />);
+    const criterionIdInput = screen.getByRole('textbox', { name: 'Stable ID' });
+    criterionIdInput.focus();
+    expect(document.activeElement).toBe(criterionIdInput);
+    fireEvent.change(criterionIdInput, { target: { value: 'criterion-1a' } });
+    expect(document.activeElement).toBe(criterionIdInput);
+
+    const levelIdInput = screen.getAllByRole('textbox', { name: 'Level ID' })[0]!;
+    levelIdInput.focus();
+    expect(document.activeElement).toBe(levelIdInput);
+    fireEvent.change(levelIdInput, { target: { value: 'not-yet-1' } });
+    expect(document.activeElement).toBe(levelIdInput);
+    unmount();
+
+    const quizView = render(<StatefulAssessmentEditor initial={emptyAssessmentDraft('QUIZ_SINGLE')} />);
+    const choiceIdInput = screen.getAllByRole('textbox', { name: 'Stable ID' })[0]!;
+    choiceIdInput.focus();
+    fireEvent.change(choiceIdInput, { target: { value: 'choice-1a' } });
+    expect(document.activeElement).toBe(choiceIdInput);
+    quizView.unmount();
+
+    render(<StatefulAssessmentEditor initial={emptyAssessmentDraft('CODE_FUNCTION')} />);
+    const testIdInput = screen.getAllByRole('textbox', { name: 'Stable ID' })[0]!;
+    testIdInput.focus();
+    fireEvent.change(testIdInput, { target: { value: 'test-1a' } });
+    expect(document.activeElement).toBe(testIdInput);
   });
 });

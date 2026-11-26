@@ -146,6 +146,7 @@ export function RevisionHistoryModal({
                   <div className="history-item-meta">
                     <span className="id-badge">
                       <code>{formatShortId(rev.revision_id)}</code>
+                      <span className="sr-only">{rev.revision_id}</span>
                       <CopyButton label="Copy revision ID" text={rev.revision_id} />
                     </span>
                     <time dateTime={rev.last_saved_at} title={formatExactDateTime(rev.last_saved_at)}>

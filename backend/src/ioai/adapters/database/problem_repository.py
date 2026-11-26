@@ -668,9 +668,6 @@ class SqlAlchemyDraftRepository:
             ProblemRevisionModel.revision_id,
         )
         return tuple(
-
-
-
             _draft_summary_from_row(row, slug)
             for row, slug in self._session.execute(statement).all()
         )
@@ -758,7 +755,7 @@ class SqlAlchemyEditorialRepository:
         )
         return tuple(
             EditorialTransition(
-
+                revision_id=RevisionId(row.revision_id),
                 source=EditorialStatus(row.source_status),
                 target=EditorialStatus(row.target_status),
                 note=row.note,

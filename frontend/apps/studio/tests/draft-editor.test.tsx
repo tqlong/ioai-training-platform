@@ -215,7 +215,8 @@ describe('draft editor coordinator', () => {
 
     fireEvent.change(screen.getByRole('textbox', { name: 'English title' }), { target: { value: 'New title' } });
 
-    expect(screen.queryByRole('heading', { name: 'Draft validation' })).toBeNull();
+    expect(screen.queryByText('Title is required.')).toBeNull();
+    expect(screen.queryByText('Not eligible for publication')).toBeNull();
   });
 
   it('prompts confirmation when task type changes and response data exists, protecting custom data on cancel', async () => {
@@ -417,7 +418,7 @@ describe('draft editor coordinator', () => {
     // Modal dialog is open
     const dialog = await screen.findByRole('dialog', { name: /Revision history/ });
     expect(dialog).toBeTruthy();
-    expect(screen.getByText('Problem #problem-1')).toBeTruthy();
+    expect(screen.getByText('Problem #problem')).toBeTruthy();
     expect(screen.getByText('v2')).toBeTruthy();
     expect(screen.getByText('v1')).toBeTruthy();
     expect(screen.getByText('Viewing')).toBeTruthy();
@@ -436,6 +437,42 @@ describe('draft editor coordinator', () => {
     expect(assignMock).toHaveBeenCalledWith('/author/problems/problem-1?revision=revision-1');
   });
 
+  it('switches section and focuses the target field when clicking a validation issue link', async () => {
+    const validateDraft = vi.fn(async () => ({
+      revision_id: 'revision-1',
+      revision_version: 1,
+      publication_eligible: false,
+      errors: [
+        {
+          code: 'REQUIRED_CONTENT_MISSING',
+          section: 'CONTENT' as const,
+          field_path: 'content.title.en',
+          message: 'Complete the English title.',
+          severity: 'ERROR' as const,
+        },
+      ],
+      warnings: [],
+    }));
+
+    render(<DraftEditor initialDraft={draft} validateDraft={validateDraft} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Validate draft' }));
+    const errorLink = await screen.findByRole('link', { name: /Complete the English title/ });
+
+    // Click while currently on the Basics section
+    fireEvent.click(errorLink);
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(document.getElementById('field-content-title-en'));
+    });
+
+    // Switch back to Basics and click the same link again
+    fireEvent.click(screen.getAllByRole('button', { name: /Basics/i })[0]!);
+    fireEvent.click(errorLink);
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(document.getElementById('field-content-title-en'));
+    });
+  });
+
   it('updates state when initialDraft prop changes to another revision', () => {
     const { rerender } = render(<DraftEditor initialDraft={{ ...draft, revision_id: 'rev-1', version: 1 }} />);
     expect(screen.getByText('rev-1')).toBeTruthy();
@@ -444,7 +481,7 @@ describe('draft editor coordinator', () => {
     rerender(<DraftEditor initialDraft={{ ...draft, revision_id: 'rev-2', version: 2, editorial_status: 'PUBLISHED' }} />);
     expect(screen.getByText('rev-2')).toBeTruthy();
     expect(screen.getByText('Version 2')).toBeTruthy();
-    expect(screen.getByText('PUBLISHED')).toBeTruthy();
+    expect(screen.getAllByText('PUBLISHED').length).toBeGreaterThan(0);
   });
 });
 

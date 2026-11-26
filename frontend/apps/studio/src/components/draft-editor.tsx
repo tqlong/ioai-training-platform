@@ -119,8 +119,8 @@ export function DraftEditor({
           revision_id: draft.revision_id,
           version: draft.version,
           editorial_status: draft.editorial_status,
-          last_saved_at: draft.last_saved_at ?? new Date().toISOString(),
-          validation_summary: draft.validation_summary ?? null,
+          last_saved_at: new Date().toISOString(),
+          validation_summary: null,
         },
       ]);
     } finally {
@@ -230,6 +230,64 @@ export function DraftEditor({
   const [activeSection, setActiveSection] = useState<SectionId>('basics');
   const [focusMode, setFocusMode] = useState(true);
 
+  const sectionForTarget = (targetId: string): SectionId | null => {
+    if (targetId.startsWith('field-slug') || targetId === 'basics') return 'basics';
+    if (targetId.startsWith('field-content') || targetId === 'content') return 'content';
+    if (
+      targetId.startsWith('field-response')
+      || targetId.startsWith('field-scoring')
+      || targetId.startsWith('scoring')
+      || targetId === 'response-scoring'
+    ) return 'assessment';
+    if (
+      targetId.startsWith('field-metadata-pathway')
+      || targetId.startsWith('field-metadata-task')
+      || targetId === 'curriculum'
+    ) return 'curriculum';
+    if (
+      targetId.startsWith('field-metadata-compute')
+      || targetId.startsWith('field-metadata-runtime')
+      || targetId.startsWith('field-metadata-expected')
+      || targetId === 'resources'
+    ) return 'resources';
+    if (targetId === 'review-publish' || targetId.startsWith('editorial')) return 'review';
+    return null;
+  };
+
+  const focusElementById = (targetId: string) => {
+    if (typeof window === 'undefined') return;
+    requestAnimationFrame(() => {
+      try {
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+        if (typeof targetEl.scrollIntoView === 'function') {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (
+          targetEl instanceof HTMLInputElement
+          || targetEl instanceof HTMLTextAreaElement
+          || targetEl instanceof HTMLSelectElement
+          || targetEl instanceof HTMLButtonElement
+        ) {
+          targetEl.focus({ preventScroll: true });
+        } else {
+          const firstControl = targetEl.querySelector<HTMLElement>(
+            'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])',
+          );
+          firstControl?.focus({ preventScroll: true });
+        }
+      } catch {
+        // Scroll and focus are progressive enhancements in headless environments
+      }
+    });
+  };
+
+  const focusValidationTarget = (targetId: string) => {
+    const section = sectionForTarget(targetId);
+    if (section) setActiveSection(section);
+    focusElementById(targetId);
+  };
+
   const handleSelectSection = (sectionId: SectionId) => {
     setActiveSection(sectionId);
     const target = SECTIONS.find((s) => s.id === sectionId);
@@ -288,18 +346,13 @@ export function DraftEditor({
 
   useEffect(() => {
     const handleHash = () => {
-      const hash = window.location.hash.replace('#', '');
+      const hash = (window.location.hash ?? '').replace('#', '');
       if (!hash) return;
-      if (hash.startsWith('field-slug') || hash === 'basics') handleSelectSection('basics');
-      else if (hash.startsWith('field-content') || hash === 'content') handleSelectSection('content');
-      else if (hash.startsWith('field-response') || hash.startsWith('scoring') || hash === 'response-scoring') handleSelectSection('assessment');
-      else if (hash.startsWith('field-metadata-pathway') || hash.startsWith('field-metadata-task') || hash === 'curriculum') handleSelectSection('curriculum');
-      else if (hash.startsWith('field-metadata-compute') || hash.startsWith('field-metadata-runtime') || hash.startsWith('field-metadata-expected') || hash === 'resources') handleSelectSection('resources');
-      else if (hash === 'review-publish' || hash.startsWith('editorial')) handleSelectSection('review');
+      focusValidationTarget(hash);
     };
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
-  }, [focusMode]);
+  }, []);
 
   const restoreRecovery = () => {
     const stored = safeReadRecovery(recoveryKey);
@@ -735,6 +788,7 @@ export function DraftEditor({
           <ValidationPanel
             isDirty={isDirty}
             isValidating={validating}
+            onSelectIssue={focusValidationTarget}
             onValidate={handleValidate}
             report={validationReport}
             validationFailed={validationFailed}

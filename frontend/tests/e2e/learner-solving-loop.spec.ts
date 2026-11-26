@@ -121,7 +121,7 @@ test.describe.serial('Release 0 learner solving loop', () => {
     await page.goto(`${learnBase}/problems/${problems.single}`);
     await expect(page.getByRole('heading', { name: /Learner e2e/i })).toBeVisible();
     await page.goto(libraryUrl);
-    const problemLink = page.locator(`a[href^="/problems/${problems.single}?"]`).first();
+    const problemLink = page.locator(`a[href^="/problems/${problems.single}?"]`).locator('visible=true').first();
     await expect(problemLink).toBeVisible();
     await page.waitForTimeout(500);
 

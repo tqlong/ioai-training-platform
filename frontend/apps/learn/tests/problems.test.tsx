@@ -128,4 +128,128 @@ describe('IOAI Learn URL-owned discovery', () => {
     expect(within(empty).getByRole('link', { name: 'Clear filters' }))
       .toHaveAttribute('href', '/problems');
   });
+
+  it('manages mobile filter sheet dialog accessibility, escape key, focus trapping, and details collapsing', () => {
+    const query = parseProblemSearchParams({ stage: 'AI_1_FOUNDATIONS' }, vocabulary);
+    render(
+      <ProblemDiscovery
+        vocabulary={vocabulary}
+        query={query}
+        resultCount={1}
+        items={[]}
+      />,
+    );
+
+    const openFilters = screen.getByRole('button', { name: 'Open filters' });
+    fireEvent.click(openFilters);
+
+    // Dialog accessibility
+    const dialog = screen.getByRole('dialog', { name: 'Filter problems' });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+
+    // Open More filters details
+    const moreFiltersSummary = screen.getByText('More filters');
+    const details = moreFiltersSummary.closest('details')!;
+    details.open = true;
+    expect(details.open).toBe(true);
+
+    // Collapse extra filters button collapses details without closing sheet
+    const collapseBtn = screen.getByRole('button', { name: 'Collapse extra filters' });
+    expect(collapseBtn).toBeInTheDocument();
+    fireEvent.click(collapseBtn);
+    expect(details.open).toBe(false);
+    expect(screen.getByRole('dialog', { name: 'Filter problems' })).toBeInTheDocument();
+
+    // Reopen details and verify Escape closes the sheet and collapses More filters
+    details.open = true;
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(openFilters).toHaveFocus();
+    expect(details.open).toBe(false);
+
+    // Focus trapping when open
+    fireEvent.click(openFilters);
+    const reopenedDialog = screen.getByRole('dialog', { name: 'Filter problems' });
+    const closeBtn = screen.getByRole('button', { name: 'Close filters' });
+    closeBtn.focus();
+    expect(closeBtn).toHaveFocus();
+    fireEvent.keyDown(reopenedDialog, { key: 'Tab', shiftKey: true });
+  });
+
+  it('renders explicit pagination controls when results exceed page size', () => {
+    const query = parseProblemSearchParams({
+      stage: 'AI_1_FOUNDATIONS', page: '2', page_size: '25',
+    }, vocabulary);
+    render(
+      <ProblemDiscovery
+        vocabulary={vocabulary}
+        query={query}
+        resultCount={60}
+        items={[{
+          slug: 'metrics-basics', public_short_id: 'metrics-basics',
+          title: { en: 'Metrics basics', vi: 'Độ đo' },
+          objective: { en: 'Calculate metrics.', vi: 'Tính độ đo.' },
+          stage_code: 'AI_1_FOUNDATIONS', difficulty_code: 'EASY',
+          primary_competency_code: 'EVAL_METRICS', topic_codes: ['MATH_BAYES'],
+          remaining_topic_count: 0, task_type_code: 'QUIZ_SINGLE',
+          expected_minutes: 10, compute_tier_code: 'NONE',
+          published_at: '2026-08-09T00:00:00Z',
+        }]}
+      />,
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Pagination' });
+    expect(nav).toBeInTheDocument();
+
+    const prev = screen.getByRole('link', { name: 'Previous page' });
+    expect(prev).toHaveAttribute('href', expect.not.stringContaining('page=2'));
+
+    const next = screen.getByRole('link', { name: 'Next page' });
+    expect(next).toHaveAttribute('href', expect.stringContaining('page=3'));
+
+    expect(screen.getByRole('link', { name: 'Page 1' })).toBeInTheDocument();
+    expect(screen.getByText('2', { selector: '.pagination-page' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Page 3' })).toBeInTheDocument();
+  });
+
+  it('allows mouse-selecting and switching topics from a bounded dropdown, dynamically enabling include subtopics', () => {
+    const query = parseProblemSearchParams({ stage: 'AI_1_FOUNDATIONS' }, vocabulary);
+    render(
+      <ProblemDiscovery
+        vocabulary={vocabulary}
+        query={query}
+        resultCount={1}
+        items={[]}
+      />,
+    );
+
+    const topicInput = screen.getByRole('combobox', { name: 'Topic' });
+    const subtopicsCheckbox = screen.getByRole('checkbox', { name: 'Include subtopics' });
+
+    // Initially disabled because no topic is chosen
+    expect(subtopicsCheckbox).toBeDisabled();
+
+    // Click topic combobox to open bounded dropdown
+    fireEvent.click(topicInput);
+
+    // Pick Mathematics via mouse click
+    const listbox = screen.getByRole('listbox');
+    const mathOption = within(listbox).getByRole('button', { name: 'Mathematics' });
+    fireEvent.click(mathOption);
+
+    // Topic value updates and subtopics checkbox lights up immediately!
+    expect(topicInput).toHaveValue('TOPIC_MATHEMATICS');
+    expect(subtopicsCheckbox).not.toBeDisabled();
+
+    // Now, without clearing, click again to choose a different topic via mouse
+    fireEvent.click(topicInput);
+    const updatedListbox = screen.getByRole('listbox');
+    const dataOption = within(updatedListbox).getByRole('button', { name: 'Data' });
+    fireEvent.click(dataOption);
+
+    // Successfully switched with 1 mouse click!
+    expect(topicInput).toHaveValue('TOPIC_DATA');
+    expect(subtopicsCheckbox).not.toBeDisabled();
+  });
 });

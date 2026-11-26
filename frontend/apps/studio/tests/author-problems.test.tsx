@@ -28,7 +28,7 @@ describe('IOAI Studio author problem list', () => {
 
     // Open More actions menu
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    expect(screen.getByRole('link', { name: 'Resume editing' }).getAttribute('href'))
+    expect(screen.getByRole('menuitem', { name: 'Resume editing' }).getAttribute('href'))
       .toBe('/author/problems/problem-1');
     expect(screen.queryByText('IOAI Learn')).toBeNull();
   });
@@ -154,7 +154,7 @@ describe('IOAI Studio author problem list', () => {
     render(<AuthorProblemsView result={{ count: 1, items: [published] }} startRevision={startRevision} onOpen={onOpen} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Edit as new draft' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit as new draft' }));
 
     await waitFor(() => expect(startRevision).toHaveBeenCalledWith(
       'problem-1',
@@ -181,7 +181,7 @@ describe('IOAI Studio author problem list', () => {
     />);
 
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Archive' }));
     const confirm = screen.getByRole('button', { name: 'Confirm archive' }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
     fireEvent.change(screen.getByRole('textbox', { name: 'Archive note' }), { target: { value: 'Outdated.' } });
@@ -193,7 +193,7 @@ describe('IOAI Studio author problem list', () => {
     expect(await screen.findByText('archived')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Create new draft' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Create new draft' }));
     await waitFor(() => expect(startRevision).toHaveBeenCalledWith(
       'problem-1', expect.objectContaining({ expected_version: 5 }),
     ));
@@ -208,8 +208,9 @@ describe('IOAI Studio author problem list', () => {
       startRevision={vi.fn()}
     />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    const trigger = screen.getByRole('button', { name: 'Archive' });
+    const moreActionsBtn = screen.getByRole('button', { name: 'More actions' });
+    fireEvent.click(moreActionsBtn);
+    const trigger = screen.getByRole('menuitem', { name: 'Archive' });
     fireEvent.click(trigger);
 
     // Backdrop is present and body scroll locked
@@ -233,7 +234,7 @@ describe('IOAI Studio author problem list', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(document.body.style.overflow).not.toBe('hidden');
-    expect(document.activeElement).toBe(trigger);
+    expect(document.activeElement).toBe(moreActionsBtn);
   });
 
   it('displays specific server error message when startRevision fails with ApiError', async () => {
@@ -249,7 +250,7 @@ describe('IOAI Studio author problem list', () => {
     />);
 
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Edit as new draft' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit as new draft' }));
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
     expect(screen.getByRole('alert').textContent).toContain('An active draft revision already exists for this problem.');
   });
@@ -290,7 +291,7 @@ describe('IOAI Studio author problem list', () => {
 
   it('renders problem title link and direct preview link in actions', () => {
     render(<AuthorProblemsView result={result} />);
-    const titleLink = screen.getByRole('link', { name: /Problem #problem-1/i });
+    const titleLink = screen.getByRole('link', { name: /Problem #problem/i });
     expect(titleLink.getAttribute('href')).toBe('/author/problems/problem-1');
 
     const previewLink = screen.getByRole('link', { name: 'Preview' });
@@ -333,8 +334,8 @@ describe('IOAI Studio author problem list', () => {
     };
     render(<AuthorProblemsView result={listWithPublished} />);
     fireEvent.click(screen.getByRole('button', { name: 'Published' }));
-    expect(screen.queryByText(/Problem #problem-1/i)).toBeNull();
-    expect(screen.getByText(/Problem #problem-pub/i)).toBeTruthy();
+    expect(screen.queryByText('problem-1')).toBeNull();
+    expect(screen.getByText('problem-pub')).toBeTruthy();
   });
 
   it('displays column names in card format for mobile/responsive view', () => {

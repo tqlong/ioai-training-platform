@@ -19,6 +19,7 @@ import { ResponseEntry } from './response-entry';
 type Props = {
   slug: string; title: string; stage: string;
   schema: PublicProblemDetail['response_schema'];
+  returnUrl?: string;
   submitAssessment?: (slug: string, request: PublicSubmissionRequest) => Promise<PublicSubmissionResult>;
   submitFeedback?: (slug: string, request: PublicFeedbackRequest) => Promise<PublicFeedbackReceipt>;
   getRecommendation?: ApiClient['getPublicRecommendation'];
@@ -27,7 +28,7 @@ type Props = {
 };
 
 export function LearnerActions({
-  slug, title, stage, schema,
+  slug, title, stage, schema, returnUrl,
   submitAssessment,
   submitFeedback = (problemSlug, request) => learnApi.submitPublicFeedback(problemSlug, request),
   getRecommendation = (problemSlug, query) => learnApi.getPublicRecommendation(problemSlug, query),
@@ -37,6 +38,7 @@ export function LearnerActions({
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [recommendation, setRecommendation] = useState<PublicProblemRecommendation | null>();
   const openButton = useRef<HTMLButtonElement>(null);
+  const libraryReturn = returnUrl ?? `/problems?stage=${stage}`;
 
   const assessed = async (result: PublicSubmissionResult) => {
     if (result.outcome !== 'ACCEPTED_RESULT' || !result.passed) return;
@@ -55,7 +57,7 @@ export function LearnerActions({
       onResult={result => void assessed(result)}
     />
     <section className="learner-continuation" aria-label="Continue learning">
-      {recommendation ? <article><p className="eyebrow">{recommendation.label}</p><h2>{recommendation.title.en}</h2><p>{recommendation.reason}</p><a onClick={() => browserProgressAdapter()?.recordTransition(slug, recommendation.slug)} href={`${recommendation.permanent_url}?return_to=${encodeURIComponent(`/problems?stage=${stage}`)}`}>Continue to {recommendation.title.en}</a></article> : null}
+      {recommendation ? <article><p className="eyebrow">{recommendation.label}</p><h2>{recommendation.title.en}</h2><p>{recommendation.reason}</p><a onClick={() => browserProgressAdapter()?.recordTransition(slug, recommendation.slug)} href={`${recommendation.permanent_url}?return_to=${encodeURIComponent(libraryReturn)}`}>Continue to {recommendation.title.en}</a></article> : null}
       <button ref={openButton} type="button" onClick={() => setFeedbackOpen(true)}>Report a problem</button>
     </section>
     {feedbackOpen ? <FeedbackDialog

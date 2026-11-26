@@ -70,6 +70,7 @@ test('completes the full editorial publication, successor, archive, and republis
   await page.goto(`/author/problems/${created.problem_id}`);
   await expect(page.getByText('Version 2')).toBeVisible();
   await waitForEditorPolicies(page);
+  await openContentSection(page);
   await page.getByRole('textbox', { name: 'English title' }).fill('Unsaved learner preview title');
   await page.getByRole('link', { name: 'Preview as learner' }).click();
   await expect(page.getByText('Draft preview - not public')).toBeVisible();
@@ -89,10 +90,11 @@ test('completes the full editorial publication, successor, archive, and republis
   await expect(page.getByText('Changes requested', { exact: true })).toBeVisible();
 
   await page.goto('/author/problems');
+  await page.getByRole('searchbox', { name: 'Search author problems' }).fill(created.problem_id);
   const problemRow = page.getByRole('row', { name: new RegExp(created.problem_id) });
   await problemRow.getByRole('button', { name: 'More actions' }).click();
-  await problemRow.getByRole('button', { name: 'Address changes' }).click();
-  await expect(page.getByText('Structured draft · DRAFT')).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Address changes' }).click();
+  await expect(page.getByText('DRAFT', { exact: true })).toBeVisible();
   await waitForEditorPolicies(page);
   await page.getByRole('button', { name: 'Validate draft' }).click();
   await expect(page.getByText('Eligible for publication')).toBeVisible();
@@ -101,7 +103,7 @@ test('completes the full editorial publication, successor, archive, and republis
   await expect(page.getByText('Approved', { exact: true })).toBeVisible();
   expect((await request.get(`${apiBase}/problems/${slug}`)).status()).toBe(404);
 
-  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
   const publishDialog = page.getByRole('dialog', { name: 'Publish approved revision' });
   await expect(publishDialog).toContainText(`/problems/${slug}`);
   await publishDialog.getByRole('textbox', { name: 'Publication note' }).fill('Publish pilot content.');
@@ -122,12 +124,13 @@ test('completes the full editorial publication, successor, archive, and republis
   await expectPublicTitle(request, slug, 'Editorial workflow problem');
 
   await page.goto('/author/problems');
+  await page.getByRole('searchbox', { name: 'Search author problems' }).fill(created.problem_id);
   await page.getByRole('row', { name: new RegExp(created.problem_id) })
     .getByRole('button', { name: 'More actions' }).click();
-  await page.getByRole('row', { name: new RegExp(created.problem_id) })
-    .getByRole('button', { name: 'Edit as new draft' }).click();
-  await expect(page.getByText('Structured draft · DRAFT')).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Edit as new draft' }).click();
+  await expect(page.getByText('DRAFT', { exact: true })).toBeVisible();
   await waitForEditorPolicies(page);
+  await openContentSection(page);
   await page.getByRole('textbox', { name: 'English title' }).fill('Published successor title');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
@@ -141,10 +144,10 @@ test('completes the full editorial publication, successor, archive, and republis
   await expectPublicTitle(request, slug, 'Published successor title');
 
   await page.goto('/author/problems');
+  await page.getByRole('searchbox', { name: 'Search author problems' }).fill(created.problem_id);
   await page.getByRole('row', { name: new RegExp(created.problem_id) })
     .getByRole('button', { name: 'More actions' }).click();
-  await page.getByRole('row', { name: new RegExp(created.problem_id) })
-    .getByRole('button', { name: 'Archive' }).click();
+  await page.getByRole('menuitem', { name: 'Archive' }).click();
   const archiveDialog = page.getByRole('dialog', { name: 'Archive published problem' });
   await archiveDialog.getByRole('textbox', { name: 'Archive note' }).fill('Archive after pilot verification.');
   await archiveDialog.getByRole('button', { name: 'Confirm archive' }).click();
@@ -154,9 +157,8 @@ test('completes the full editorial publication, successor, archive, and republis
 
   await page.getByRole('row', { name: new RegExp(created.problem_id) })
     .getByRole('button', { name: 'More actions' }).click();
-  await page.getByRole('row', { name: new RegExp(created.problem_id) })
-    .getByRole('button', { name: 'Create new draft' }).click();
-  await expect(page.getByText('Structured draft · DRAFT')).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Create new draft' }).click();
+  await expect(page.getByText('DRAFT', { exact: true })).toBeVisible();
   await waitForEditorPolicies(page);
   await page.getByRole('button', { name: 'Validate draft' }).click();
   await expect(page.getByText('Eligible for publication')).toBeVisible();
@@ -174,6 +176,7 @@ test('recovers a failed autosave and explicitly resolves a stale draft conflict'
   const fixture = await createHumanProblem(request, slug, 'DRAFT');
   await page.goto(`/author/problems/${fixture.problemId}`);
   await waitForEditorPolicies(page);
+  await openContentSection(page);
   await page.route('**/api/v1/author/revisions/*', async (route) => {
     if (route.request().method() === 'PUT') await route.abort('failed');
     else await route.continue();
@@ -186,9 +189,10 @@ test('recovers a failed autosave and explicitly resolves a stale draft conflict'
 
   await page.unroute('**/api/v1/author/revisions/*');
   await page.reload();
-  const recovery = page.getByRole('dialog', { name: 'Recover unsaved draft' });
+  const recovery = page.getByRole('region', { name: 'Recover unsaved draft' });
   await expect(recovery).toBeVisible();
   await recovery.getByRole('button', { name: 'Restore local copy' }).click();
+  await openContentSection(page);
   await expect(page.getByRole('textbox', { name: 'English title' })).toHaveValue('Recovered local title');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
@@ -244,6 +248,7 @@ test('keeps unsaved learner preview usable at a mobile Studio viewport', async (
   const fixture = await createHumanProblem(request, `editorial-mobile-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, 'DRAFT');
   await page.goto(`/author/problems/${fixture.problemId}`);
   await waitForEditorPolicies(page);
+  await openContentSection(page);
   await page.getByRole('textbox', { name: 'English title' }).fill('Unsaved mobile preview title');
   await page.getByRole('link', { name: 'Preview as learner' }).click();
   await expect(page.getByText('Draft preview - not public')).toBeVisible();
@@ -255,12 +260,54 @@ test('keeps unsaved learner preview usable at a mobile Studio viewport', async (
   )).toBeLessThanOrEqual(1);
 });
 
+async function openContentSection(page: Page) {
+  const titleInput = page.getByRole('textbox', { name: 'English title' });
+  if (await titleInput.isVisible()) return;
+  const desktopContentTab = page.getByRole('button', { name: /2\. Content/i });
+  if (await desktopContentTab.isVisible()) {
+    await desktopContentTab.click();
+    return;
+  }
+  const mobileNext = page.getByRole('button', { name: /Mục tiếp theo: Content/i });
+  if (await mobileNext.isVisible()) {
+    await mobileNext.click();
+  }
+}
+
+async function openReviewSection(page: Page) {
+  const noteBox = page.getByRole('textbox', { name: 'Editorial note' });
+  if (await noteBox.isVisible()) return;
+  const desktopReviewTab = page.getByRole('button', { name: /6\. Review & publish/i });
+  if (await desktopReviewTab.isVisible()) {
+    await desktopReviewTab.click();
+    return;
+  }
+  for (let i = 0; i < 6; i += 1) {
+    if (await noteBox.isVisible()) return;
+    const nextBtn = page.locator('.editor-mobile-bottom-nav .mobile-step-btn.next');
+    if (await nextBtn.isVisible() && await nextBtn.isEnabled()) {
+      await nextBtn.click();
+    } else {
+      break;
+    }
+  }
+}
+
 async function decide(page: Page, note: string, action: string) {
+  await openReviewSection(page);
   await page.getByRole('textbox', { name: 'Editorial note' }).fill(note);
   await page.getByRole('button', { name: action }).click();
 }
 
 async function waitForEditorPolicies(page: Page) {
+  await expect(page.getByRole('heading', { name: 'Edit problem' })).toBeVisible({ timeout: 20_000 });
+  const allBtn = page.getByRole('button', { name: 'All', exact: true });
+  if (await allBtn.isVisible()) {
+    await expect(async () => {
+      await allBtn.click();
+      await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
+    }).toPass({ timeout: 10_000 });
+  }
   await expect(page.getByText('Loading curriculum values...')).toBeHidden({ timeout: 20_000 });
   await expect(page.getByText('Loading resource policy…')).toBeHidden({ timeout: 20_000 });
 }
@@ -270,6 +317,7 @@ async function expectApiOk(response: APIResponse) {
 }
 
 async function publishApproved(page: Page, note: string) {
+  await openReviewSection(page);
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Publish approved revision' });
   await dialog.getByRole('textbox', { name: 'Publication note' }).fill(note);
