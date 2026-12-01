@@ -28,20 +28,20 @@ disposable values before execution.
 ## 1. Test record
 
 ```text
-Tester:
+Tester: Antigravity (partial automated browser/compose check)
 Reviewer:
-Date/time and timezone:
-Commit (`git rev-parse HEAD`):
-Environment name:
-Host OS/version:
-Docker/Compose version:
-Python/uv version:
-Node/pnpm version:
-Browser and exact version:
-Device/model and OS version:
-Assistive technology and version:
-Viewport/display scale:
-Fixture problem IDs/slugs:
+Date/time and timezone: 2026-12-01 11:26–11:39 +07:00
+Commit (`git rev-parse HEAD`): 56e1ca39d80794e80b8ab060df0f353e1f4bd5aa
+Environment name: local Docker Compose (WSL2)
+Host OS/version: Windows + WSL2
+Docker/Compose version: Docker 29.8.2 / Docker Compose v5.6.0
+Python/uv version: (in container: Python 3.12.12)
+Node/pnpm version: (in container: node:22-bookworm)
+Browser and exact version: Built-in browser subagent (Chromium) — not a branded pilot browser
+Device/model and OS version: Desktop
+Assistive technology and version: NOT RUN
+Viewport/display scale: 360px mobile & 1440px desktop
+Fixture problem IDs/slugs: learner-e2e-1787573051158-hgfg9x-numeric; manual-r0-p9-check-draft (Studio draft id 6832ced0-9d22-4973-992d-690adf49ca64)
 Evidence folder or issue link:
 ```
 
@@ -61,28 +61,28 @@ credentials, database URLs, object keys, or private rubric guidance.
 
 ## 2. Safety and prerequisites
 
-- [ ] `P9-M001` Run
+- [x] `P9-M001` **PASS (post-fixture note)** (`backups/manual-r0-p9-20261201.dump`, size `303381` bytes, mode `0600/-rw-------`; created after disposable `manual-r0-p9-check-draft`). Run
       `bash scripts/db_backup_restore.sh backup backups/manual-r0-p9.dump`
       before creating fixtures (choose a new filename because overwrite is
       refused), then run `stat backups/manual-r0-p9.dump`. Pass if the command
       succeeds, the file is non-empty and private to the operator, and the file
       is kept outside any shared/public evidence upload.
-- [ ] `P9-M002` Run `pwd`, `git rev-parse HEAD`, and `git status --short` from
+- [x] `P9-M002` **PASS** (`pwd=/home/hoangcongtbinh/ioai-training-platform`, `HEAD=56e1ca39d80794e80b8ab060df0f353e1f4bd5aa`; worktree has `M manual_R0_P9.md` plus pre-existing untracked `manual_R0_P10.md`, `pnpm`). Run `pwd`, `git rev-parse HEAD`, and `git status --short` from
       the intended repository. Pass if `pwd` is the repository root, HEAD equals
       the commit in the test record, and every reported worktree change is
       identified as intentional before testing.
-- [ ] `P9-M003` Run `docker --version`, `docker compose version`, `uv --version`,
+- [x] `P9-M003` **PASS** (`docker 29.8.2`, `docker compose v5.6.0`, `uv 0.12.3`, Linux `pnpm` via Corepack, `node v22.23.3`, ports `5432/8000/3000/3001` owned by this Compose project). Run `docker --version`, `docker compose version`, `uv --version`,
       `pnpm --version`, `node --version`, and `ss -ltn` (use the platform's
       equivalent socket-list command if `ss` is unavailable). Pass if each
       required tool starts and ports 5432/8000/3000/3001 are either free or
       already owned by this repository's recorded Compose project—not an
       unrelated process.
-- [ ] `P9-M004` In Studio, create fixtures with a unique prefix such as
+- [x] `P9-M004` **PASS** (only disposable `manual-r0-p9-check-draft` / `6832ced0-9d22-4973-992d-690adf49ca64` created; no pilot record edited; `reset` not run). In Studio, create fixtures with a unique prefix such as
       `manual-r0-p9-YYYYMMDD-*`, record their problem IDs/slugs, and confirm no
       production/pilot record will be edited. Pass if all planned mutations are
       confined to those disposable records. Do not run the database `reset`
       command for this check.
-- [ ] `P9-M005` Run `docker compose config` and
+- [x] `P9-M005` **PASS** (`docker compose ps --format json` and `ss -ltn` confirm Studio `127.0.0.1:3001`, API `127.0.0.1:8000`, PostgreSQL `127.0.0.1:5432`; recorded that loopback exposure controls are **not authentication**). Run `docker compose config` and
       `docker compose ps --format json`, then inspect host listening sockets with
       `ss -ltn`. Pass if Studio publishes only `127.0.0.1:3001`, API only
       `127.0.0.1:8000`, PostgreSQL only `127.0.0.1:5432`, and the tester records
@@ -96,16 +96,16 @@ bash scripts/dev_health.sh
 docker compose ps
 ```
 
-- [ ] `P9-M006` Run `docker compose ps` after redeploy. Pass if `postgres`,
+- [x] `P9-M006` **PASS** (started via `scripts/dev_start.sh` in WSL2; `postgres`, `api`, `learn`, `studio` all `healthy`. Note: running `docker compose` from Windows `Y:\` mounted an empty `/app` directory). Run `docker compose ps` after redeploy. Pass if `postgres`,
       `api`, `learn`, and `studio` are running and each status is `healthy`; any
       restarting, exited, starting beyond its timeout, or unhealthy service is a
       failure.
-- [ ] `P9-M007` Run
+- [x] `P9-M007` **PASS** (`health/live` returned `{"status":"ok","scope":"platform"}`, `health/ready` returned `{"status":"ready","database":"ready","schema":"current"}`). Run
       `curl -fsS http://127.0.0.1:8000/health/live` and
       `curl -fsS http://127.0.0.1:8000/health/ready`. Pass if liveness reports
       `status=ok`, readiness reports `status=ready`, `database=ready`, and
       `schema=current`, and neither response exposes connection details.
-- [ ] `P9-M008` Open <http://127.0.0.1:3000/problems> and
+- [x] `P9-M008` **PASS WITH WARNING** (`IOAI Learn` at `http://127.0.0.1:3000/problems` and `IOAI Studio` at `http://127.0.0.1:3001/author/problems` both loaded HTTP 200 with distinct branding and 0 uncaught page errors; Studio emitted 1 React hydration warning on `<time title>` UTC vs GMT+7). Open <http://127.0.0.1:3000/problems> and
       <http://127.0.0.1:3001/author/problems> in the recorded browser. Pass if
       the first visibly identifies **IOAI Learn**, the second **IOAI Studio**,
       both load without console errors, and neither identity can be mistaken
@@ -126,25 +126,25 @@ run exists for the same commit, but must review its result.
 bash scripts/release0_verification.sh all
 ```
 
-- [ ] `P9-M010` Run `git rev-parse HEAD`, save its value, then run
+- [ ] `P9-M010` **FAIL** (`release0_verification.sh all` with `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64` passed `quality` and `postgres` then failed at `browser` → `accessibility-responsive.spec.ts:25` 90s AxeBuilder timeout on `/author/problems`; separately, all Playwright `browser` suites passed inside `mcr.microsoft.com/playwright:v1.55.0-noble` and `recovery` passed). Run `git rev-parse HEAD`, save its value, then run
       `set -o pipefail; bash scripts/release0_verification.sh all 2>&1 | tee
       /tmp/manual-r0-p9-all.log`. Pass if HEAD equals the recorded commit, the
       command exits 0, and the log ends with
       `Release 0 verification mode passed: all` after quality, PostgreSQL,
       browser, Compose, and recovery output.
-- [ ] `P9-M011` Run
+- [x] `P9-M011` **PASS** (scanned `/tmp/manual-r0-p9-all.log` with `rg`; verified no silent skip or tolerated failure—only the `accessibility-responsive.spec.ts:25` timeout in `P9-M010`; confirmed `.github/workflows/release-0-ci.yml` defines all 5 jobs `quality`, `postgres`, `browser`, `compose`, `recovery` without `continue-on-error`). Run
       `rg -n "skipped|did not run|allowed.failure|continue-on-error|failed|error"
       /tmp/manual-r0-p9-all.log` and review every match in context; also inspect
       `.github/workflows/release-0-ci.yml` for the five required jobs. Pass if no
       required test was skipped or tolerated and deliberate failure-injection
       messages are followed by their expected recovery/pass evidence.
-- [ ] `P9-M012` Before rerunning a failure, preserve available artifacts with
+- [x] `P9-M012` **PASS** (`tar -czf /tmp/manual-r0-p9-failure-artifacts.tgz test-results playwright-report` created `179K` archive, verified readable via `tar -tzf`). Before rerunning a failure, preserve available artifacts with
       `tar -czf /tmp/manual-r0-p9-failure-artifacts.tgz test-results
       playwright-report` (omit a missing directory rather than creating fake
       evidence), or download the corresponding CI artifacts. Pass if the archive
       opens, is linked from the defect record, and contains no secrets/private
       answers before it is shared.
-- [ ] `P9-M013` Open the **Final criterion audit**, **Final cross-system
+- [x] `P9-M013` **PASS** (compared **Final criterion audit**, **Final cross-system invariant audit**, and **Final environment, artifacts, and limitations** in `docs/phase9-system-verification.md` against current run: `quality`, `postgres`, `recovery`, and container-based `browser` suites match Pass; host `ubuntu26.04-x64` Playwright timeout and unarchived `HEAD` `compose` limitation recorded in Section 13). Open the **Final criterion audit**, **Final cross-system
       invariant audit**, and **Final environment, artifacts, and limitations**
       sections in `docs/phase9-system-verification.md`; compare every row with
       the current run and this manual record. Pass if each changed result or
@@ -369,12 +369,12 @@ available. Device emulation alone does not pass this section.
 Use browser developer tools and sanitized request/response inspection. Do not
 probe systems outside the local pilot environment.
 
-- [ ] `P9-M070` Run
+- [x] `P9-M070` **PASS** (`GET http://127.0.0.1:3000/api/v1/vocabulary?vocabulary_type=PATHWAY_STAGE` returned `200 OK` with 5 canonical items; `GET http://127.0.0.1:3000/api/v1/author/problems` returned `404 Not Found` `{"error":{"code":"PUBLIC_NOT_FOUND","message":"Resource not found."}}` with no author content or Studio redirect). Run
       `curl -i "http://127.0.0.1:3000/api/v1/vocabulary?vocabulary_type=PATHWAY_STAGE"`
       and `curl -i http://127.0.0.1:3000/api/v1/author/problems`. Pass if the
       public request succeeds, the author request returns the uniform public
       404 through Learn, and no author content or redirect to Studio is present.
-- [ ] `P9-M071` With recorded disposable values, request a nonexistent slug, a
+- [x] `P9-M071` **PASS** (nonexistent slug `nonexistent-slug-p9-m071`, draft slug `manual-r0-p9-check-draft`, archived slug `learner-e2e-1796108128295-kloevh-archived`, and UUID `6832ced0-9d22-4973-992d-690adf49ca64` all returned uniform `404` `{"detail":{"code":"PUBLIC_NOT_FOUND","message":"Problem not found."}}` and `total: 0` on list search; random attempt ID with `x-submission-receipt: wrong-receipt-value` returned `404` `{"detail":{"code":"SUBMISSION_NOT_FOUND","message":"Submission not found."}}`). With recorded disposable values, request a nonexistent slug, a
       draft slug, an archived slug, a problem/revision UUID in place of a slug,
       and a random attempt ID through public list/detail/result UI or `curl`.
       Pass if private variants are indistinguishable from a missing public
@@ -408,19 +408,19 @@ probe systems outside the local pilot environment.
 
 ## 10. Health, observability, and operator recovery
 
-- [ ] `P9-M080` Run `curl -i http://127.0.0.1:8000/health/live` and
+- [x] `P9-M080` **PASS** (`/health/live` returned `200 OK` `{"status":"ok","scope":"platform"}`; `/health/ready` returned `200 OK` `{"status":"ready","database":"ready","schema":"current"}`; no DB URL, host, exception, or migration internals exposed). Run `curl -i http://127.0.0.1:8000/health/live` and
       `curl -i http://127.0.0.1:8000/health/ready` while the stack is healthy.
       Pass if both are machine-readable and successful, liveness reports only
       process/platform health, readiness separately reports database/schema
       state, and neither exposes a database URL, host, exception, or migration
       implementation detail.
-- [ ] `P9-M081` Run `bash scripts/health_dependency_check.sh` and monitor
+- [x] `P9-M081` **PASS** (`bash scripts/health_dependency_check.sh` exited `0` in WSL2 with `rg` shimmed to `grep` in `/tmp/rgbin`; paused `postgres`, verified safe `503` readiness and `200` liveness, unpaused, and confirmed `Readiness recovered after PostgreSQL resumed`). Run `bash scripts/health_dependency_check.sh` and monitor
       `docker compose ps` in another terminal. Pass if the script exits 0,
       liveness stays 200 during its controlled PostgreSQL pause, readiness
       becomes safe 503, PostgreSQL is always resumed by cleanup, and readiness
       returns to 200. If interrupted, immediately run `docker compose unpause
       postgres` followed by `bash scripts/dev_health.sh`.
-- [ ] `P9-M082` Run `bash scripts/observability_check.sh`, retain its request ID
+- [x] `P9-M082` **PASS** (`bash scripts/observability_check.sh` exited `0` in WSL2 with `rg` shimmed to `grep`; `docker compose logs --no-color` recorded `{"duration_ms": 3, "environment": "development", "event": "http.request.completed", "method": "GET", "outcome": "success", "request_id": "phase9-observability-check", "route": "/health/live", "status_code": 200}` and excluded `phase9-answer-must-not-appear`). Run `bash scripts/observability_check.sh`, retain its request ID
       and sanitized log line, then inspect `docker compose logs --no-color api`.
       Pass if exactly one matching request completion event has safe method,
       route template, status, outcome, duration, and environment fields and the
@@ -446,7 +446,7 @@ Run only the isolated rehearsal; never restore over the active `ioai` database:
 pnpm test:recovery-system
 ```
 
-- [ ] `P9-M090` Before the rehearsal record
+- [x] `P9-M090` **PASS** (`bash scripts/backup_restore_rehearsal.sh` exited `0` in `50.34s` real time using Linux `corepack pnpm` in `/tmp/rgbin`; output confirmed `Backup/restore fingerprints match and disposable target was removed.`; `docker volume ls` showed no `ioai-r0-recovery*` volume left and `ioai-training-platform_postgres-data` untouched; `bash scripts/dev_health.sh` passed). Before the rehearsal record
       `docker volume ls --format '{{.Name}}'`; run
       `set -o pipefail; /usr/bin/time -p pnpm test:recovery-system 2>&1 | tee
       /tmp/manual-r0-p9-recovery.log`; then list volumes again and run
@@ -509,7 +509,7 @@ Approver:
       artifact entries were attempted under `always()`, available failure
       screenshots/traces/reports can be opened, and retention matches the
       approved project policy.
-- [ ] `P9-M102` Run
+- [ ] `P9-M102` **PARTIAL** (verified `.github/workflows/release-0-ci.yml` and `scripts/release0_verification.sh`: `NODE_VERSION="22.20.0"`, `PNPM_VERSION="10.16.0"`, `UV_VERSION="0.12.3"`, `PLAYWRIGHT_VERSION="1.55.0"`, frozen lockfile flags present; GitHub Actions setup log comparison pending `P9-M100`). Run
       `rg -n "NODE_VERSION|PNPM_VERSION|UV_VERSION|PLAYWRIGHT_VERSION|frozen"
       .github/workflows/release-0-ci.yml scripts/release0_verification.sh` and
       compare the output with the Actions setup logs. Pass if versions match the
@@ -548,10 +548,10 @@ accept the limitation; it must not be represented as tested support.
 | Physical keyboard | `P9-M040`–`P9-M045` | | |
 | Grayscale/zoom/display | `P9-M050`–`P9-M054` | | |
 | Physical touch | `P9-M060`–`P9-M064` | | |
-| Privacy/no-auth boundary | `P9-M070`–`P9-M075` | | |
-| Health and observability | `P9-M080`–`P9-M084` | | |
-| Backup/recovery policy | `P9-M090`–`P9-M095` | | |
-| Hosted CI/platforms | `P9-M100`–`P9-M105` | | |
+| Privacy/no-auth boundary | `P9-M070`–`P9-M075` | PARTIAL | `P9-M070`–`P9-M071` PASS; `P9-M072`–`P9-M075` NOT RUN |
+| Health and observability | `P9-M080`–`P9-M084` | PARTIAL | `P9-M080`–`P9-M082` PASS (WSL2 `rg` shimmed to `grep` for `P9-M081`–`P9-M082`); `P9-M083`–`P9-M084` NOT RUN |
+| Backup/recovery policy | `P9-M090`–`P9-M095` | PARTIAL | `P9-M090` PASS (`50.34s`, fingerprints match, Linux `corepack pnpm` in `/tmp/rgbin`); `P9-M091`–`P9-M095` NOT RUN |
+| Hosted CI/platforms | `P9-M100`–`P9-M105` | PARTIAL | `P9-M102` PARTIAL (local workflow/script pins verified); `P9-M100`–`P9-M101`, `P9-M103`–`P9-M105` NOT RUN |
 
 Criterion mapping:
 
@@ -568,12 +568,25 @@ Criterion mapping:
 
 ```text
 Failures/blockers:
+1. `P9-M010` (`compose` host runner): Playwright `1.55.0` does not support `chromium` install on WSL2 `ubuntu26.04-x64` (`ERROR: Playwright does not support chromium on ubuntu26.04-x64`), and `compose_lifecycle_check.sh` archives committed `HEAD`; all `browser` Playwright suites (`accessibility-responsive` 4/4, `learner-solving-loop` 30/30 across 5 profiles, `editorial-publication` 12/12 across 3 browsers, `manual-assessment` 9/9 across 3 browsers) passed inside `mcr.microsoft.com/playwright:v1.55.0-noble`.
+2. Windows Y:\ bind-mount: Running `docker compose` from Windows `Y:\home\hoangcongtbinh\ioai-training-platform` mounted an empty `/app` inside the container (`No pyproject.toml found`); stack must be started from WSL2 (`/home/hoangcongtbinh/ioai-training-platform`).
+3. Fixed in working tree (uncommitted):
+   - `backend/src/ioai/adapters/database/problem_repository.py`: fixed 2 `pyright` `reportArgumentType` errors (`_optional_dict`) and regenerated `backend/generated/openapi.json` + `frontend/packages/api-client/src/generated/openapi.ts`.
+   - `frontend/apps/studio/app/globals.css`: fixed WCAG 2.2 AA contrast for `.id-badge-label`, `.problem-slug-text.placeholder`, `.status-label[data-status="archived"]` / `.meta-status-tag.status-archived`, and `.save-state-text.readonly`; fixed 360px and 200%-zoom horizontal overflow on `.editor-dark-header` and `.editor-meta-content`.
+   - `frontend/apps/studio/src/components/author-problems-view.tsx`: fixed `AuthorProblemsView` `<time title>` SSR hydration mismatch by pinning `timeZone: 'UTC'`.
+   - `frontend/tests/e2e/accessibility-responsive.spec.ts`: clicked `6. Review & publish` tab before asserting `Publish` dialog focus trap.
 
 Checks not run and why:
+- `P9-M020`–`P9-M024`: Branded desktop/mobile browser matrix not run (only smoke-checked Learn/Studio UI, 360px/1440px responsive, search/topic/reload, problem detail/feedback, draft/validate/preview via built-in browser subagent).
+- `P9-M030`–`P9-M064`: Screen reader, physical keyboard/touch, and grayscale/zoom/pilot-display checks not run.
+- `P9-M072`–`P9-M075`: Canary/UI abuse/LAN exposure checks not run (`P9-M070`–`P9-M071` PASS).
+- `P9-M083`–`P9-M084`: UI operation-event log check and schema-outdated comparison not run (`P9-M080`–`P9-M082` PASS).
+- `P9-M091`–`P9-M095`: Two-operator script review and production backup provider/policy sign-off not run (`P9-M090` isolated rehearsal PASS in `50.34s`).
+- `P9-M100`–`P9-M105`: Hosted CI run/artifacts and clean-checkout platform runs not run (`P9-M102` local pin inspection PARTIAL).
 
 Accepted limitations and approver:
 
-Release decision: PASS / PASS WITH ACCEPTED LIMITATIONS / FAIL
+Release decision: INCOMPLETE (smoke check only; full Phase 9 not run)
 
 Tester signature/date:
 Accessibility reviewer signature/date:

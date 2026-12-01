@@ -572,22 +572,22 @@ export interface components {
             problem_id: string;
             /** Revision Id */
             revision_id: string;
+            /** Slug */
+            slug?: string | null;
+            /** Summary */
+            summary?: {
+                [key: string]: unknown;
+            } | string | null;
+            /** Title */
+            title?: {
+                [key: string]: unknown;
+            } | string | null;
             /** Validation Summary */
             validation_summary: {
                 [key: string]: unknown;
             } | null;
             /** Version */
             version: number;
-            /** Title */
-            title?: {
-                [key: string]: unknown;
-            } | null;
-            /** Slug */
-            slug?: string | null;
-            /** Summary */
-            summary?: {
-                [key: string]: unknown;
-            } | null;
         };
         /** AuthorDraftListResponse */
         AuthorDraftListResponse: {

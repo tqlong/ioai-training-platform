@@ -576,6 +576,12 @@ def _public_sort_key(
     return (normalized_order, difficulty_rank, row.problem_id)
 
 
+def _optional_dict(value: object) -> dict[str, object] | None:
+    if not isinstance(value, dict):
+        return None
+    return {str(key): item for key, item in value.items()}
+
+
 def _draft_summary_from_row(
     row: ProblemRevisionModel, slug: str | None
 ) -> DraftSummary:
@@ -599,9 +605,9 @@ def _draft_summary_from_row(
         status=EditorialStatus(row.editorial_status),
         last_saved_at=row.updated_at,
         validation_summary=row.validation_summary,
-        title=title if isinstance(title, (dict, str)) else None,
+        title=_optional_dict(title),
         slug=slug,
-        summary=summary if isinstance(summary, (dict, str)) else None,
+        summary=_optional_dict(summary),
     )
 
 

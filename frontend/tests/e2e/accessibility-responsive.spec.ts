@@ -89,6 +89,7 @@ test.describe.serial('Release 0 accessibility and responsive system checks', () 
     await expect(report).toBeFocused();
 
     await page.goto(`${studioBase}/author/problems/${approved.problemId}`);
+    await page.getByRole('button', { name: /6\. Review & publish/i }).click();
     const publish = page.getByRole('button', { name: 'Publish', exact: true });
     await publish.click();
     const dialog = page.getByRole('dialog', { name: 'Publish approved revision' });
