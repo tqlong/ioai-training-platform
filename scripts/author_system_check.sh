@@ -16,6 +16,10 @@ else
   local_gid="$(id -g)"
 fi
 
+if ! curl --fail --silent "$studio_base/author/problems" >/dev/null \
+  || ! curl --fail --silent "$learn_base/problems" >/dev/null; then
+  docker compose up -d --wait learn studio >/dev/null
+fi
 curl --fail --silent --show-error http://127.0.0.1:8000/health/ready >/dev/null
 curl --fail --silent --show-error "$studio_base/author/problems" >/dev/null
 curl --fail --silent --show-error "$learn_base/problems" >/dev/null

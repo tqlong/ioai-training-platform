@@ -27,7 +27,10 @@ cleanup() {
   fi
   rm -f "$production_log"
   if [[ "$frontends_stopped" == "1" ]]; then
-    docker compose up -d --wait learn studio >/dev/null 2>&1 || true
+    if [[ -d frontend/apps/learn/.next ]]; then
+      find frontend/apps/learn/.next -mindepth 1 -delete
+    fi
+    docker compose up -d --wait learn studio
   fi
 }
 trap cleanup EXIT
