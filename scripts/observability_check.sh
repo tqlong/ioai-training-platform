@@ -15,11 +15,11 @@ curl --fail --silent --show-error \
 
 docker compose logs --no-log-prefix --since 30s api >"$LOG_FILE"
 
-if ! rg --fixed-strings "\"request_id\": \"$CHECK_ID\"" "$LOG_FILE" >/dev/null; then
+if ! grep -Fq "\"request_id\": \"$CHECK_ID\"" "$LOG_FILE"; then
   printf 'Missing structured request completion event for %s\n' "$CHECK_ID" >&2
   exit 1
 fi
-if rg --fixed-strings "$FORBIDDEN_QUERY" "$LOG_FILE" >/dev/null; then
+if grep -Fq "$FORBIDDEN_QUERY" "$LOG_FILE"; then
   printf 'Structured logs exposed the request query\n' >&2
   exit 1
 fi

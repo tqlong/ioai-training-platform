@@ -35,9 +35,9 @@ if [[ "$STATUS_CODE" != 503 ]]; then
     "$STATUS_CODE" >&2
   exit 1
 fi
-if ! rg --fixed-strings '"status":"not_ready"' "$RESPONSE_FILE" >/dev/null \
-  || ! rg --fixed-strings '"database":"unavailable"' "$RESPONSE_FILE" >/dev/null \
-  || ! rg --fixed-strings '"schema":"unknown"' "$RESPONSE_FILE" >/dev/null; then
+if ! grep -Fq '"status":"not_ready"' "$RESPONSE_FILE" \
+  || ! grep -Fq '"database":"unavailable"' "$RESPONSE_FILE" \
+  || ! grep -Fq '"schema":"unknown"' "$RESPONSE_FILE"; then
   printf 'Readiness failure was not the safe machine-readable contract\n' >&2
   exit 1
 fi
