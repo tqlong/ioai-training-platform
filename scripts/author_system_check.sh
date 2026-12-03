@@ -15,6 +15,8 @@ else
   local_uid="$(id -u)"
   local_gid="$(id -g)"
 fi
+export LOCAL_UID="$local_uid"
+export LOCAL_GID="$local_gid"
 
 if ! curl --fail --silent "$studio_base/author/problems" >/dev/null \
   || ! curl --fail --silent "$learn_base/problems" >/dev/null; then

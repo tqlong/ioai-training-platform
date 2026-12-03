@@ -5,6 +5,13 @@ repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo_dir"
 export UV_CACHE_DIR=${UV_CACHE_DIR:-/tmp/ioai-release0-uv-cache}
 export COMPOSE_PROGRESS=${COMPOSE_PROGRESS:-plain}
+if [[ "$OSTYPE" == "msys"* || "$OSTYPE" == "cygwin"* || "$OSTYPE" == "win32"* ]]; then
+  export LOCAL_UID=${LOCAL_UID:-1000}
+  export LOCAL_GID=${LOCAL_GID:-1000}
+else
+  export LOCAL_UID=${LOCAL_UID:-$(id -u)}
+  export LOCAL_GID=${LOCAL_GID:-$(id -g)}
+fi
 frontends_stopped=0
 
 restore_frontend_writers() {

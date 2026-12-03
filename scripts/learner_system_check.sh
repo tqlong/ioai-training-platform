@@ -16,6 +16,8 @@ else
   local_uid="$(id -u)"
   local_gid="$(id -g)"
 fi
+export LOCAL_UID="$local_uid"
+export LOCAL_GID="$local_gid"
 production_log=$(mktemp)
 production_pid=''
 frontends_stopped=0
