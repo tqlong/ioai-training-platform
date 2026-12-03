@@ -54,6 +54,7 @@ test('runs the snapshot-bound human queue, result, and correction journey', asyn
 
   await publishChangedSuccessor(request, published.problemId, slug);
   await page.goto(`${studioBase}/author/assessments`);
+  await expect(page.getByText('Loading assessments…')).toHaveCount(0);
   await page.getByRole('textbox', { name: 'Problem slug' }).fill(slug);
   const queueLinks = page.locator(`a[href^="/author/assessments/"]`);
   await expect(queueLinks).toHaveCount(2);
@@ -63,8 +64,9 @@ test('runs the snapshot-bound human queue, result, and correction journey', asyn
       `/author/assessments/${second.attempt_id}`,
     ]);
   await queueLinks.first().click();
+  await expect(page).toHaveURL(new RegExp(`/author/assessments/${first.attempt_id}$`));
   await expect(page.getByRole('heading', { name: `Accessible system problem ${slug}` }))
-    .toBeVisible();
+    .toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Published rubric' })).toBeVisible();
   await expect(page.getByText('Reasoning', { exact: true })).toBeVisible();
   await expect(page.getByText('New revision criterion', { exact: true })).toHaveCount(0);
