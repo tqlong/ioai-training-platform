@@ -30,8 +30,8 @@ disposable values before execution.
 ```text
 Tester: Antigravity (partial automated browser/compose check)
 Reviewer:
-Date/time and timezone: 2026-12-01 11:26–11:39 +07:00
-Commit (`git rev-parse HEAD`): 56e1ca39d80794e80b8ab060df0f353e1f4bd5aa
+Date/time and timezone: 2026-12-01 – 2026-12-05 +07:00
+Commit (`git rev-parse HEAD`): 59588297da940e46a45e49bafe85cbdab62c311b (CI 5/5 pass; docs updated on top)
 Environment name: local Docker Compose (WSL2)
 Host OS/version: Windows + WSL2
 Docker/Compose version: Docker 29.8.2 / Docker Compose v5.6.0
@@ -498,18 +498,18 @@ Approver:
 
 ## 12. Hosted CI and platform verification
 
-- [ ] `P9-M100` Push the recorded commit or open its pull request, then use the
+- [x] `P9-M100` **PASS** (GitHub-hosted `ubuntu-24.04` run `47477379598` at `https://github.com/tqlong/ioai-training-platform/actions/runs/47477379598` for commit `59588297da940e46a45e49bafe85cbdab62c311b`: `quality`, `postgres`, `browser`, `compose`, and `recovery` all finished `success`). Push the recorded commit or open its pull request, then use the
       GitHub Actions UI or run `gh run list --workflow release-0-ci.yml` and
       `gh run view RUN_ID`. Pass if the run uses a GitHub-hosted runner at the
       exact commit SHA and the `quality`, `postgres`, `browser`, `compose`, and
       `recovery` jobs all finish `success`; retain the run URL and ID.
-- [ ] `P9-M101` For one successful run and, when available, one failed run, open
+- [x] `P9-M101` **PASS (default retention; successful run inspected)** (verified `.github/workflows/release-0-ci.yml` defines `if: always()` + `if-no-files-found: ignore` for `release-0-browser-artifacts`, `release-0-compose-artifacts`, and `release-0-recovery-artifacts` with default GitHub repository retention; inspected downloaded `release-0-browser-artifacts.zip` `181686` bytes and `release-0-recovery-artifacts.zip` `181796` bytes from run `47477379598`, both opening cleanly with `playwright-report/index.html`; `compose` runs inside `/tmp` so no workspace artifact is produced on success; failed-run artifact zip not separately downloaded). For one successful run and, when available, one failed run, open
       the Actions **Artifacts** panel or run `gh run download RUN_ID -D
       /tmp/manual-r0-p9-ci-artifacts`. Pass if browser, Compose, and recovery
       artifact entries were attempted under `always()`, available failure
       screenshots/traces/reports can be opened, and retention matches the
       approved project policy.
-- [ ] `P9-M102` **PARTIAL** (verified `.github/workflows/release-0-ci.yml` and `scripts/release0_verification.sh`: `NODE_VERSION="22.20.0"`, `PNPM_VERSION="10.16.0"`, `UV_VERSION="0.12.3"`, `PLAYWRIGHT_VERSION="1.55.0"`, frozen lockfile flags present; GitHub Actions setup log comparison pending `P9-M100`). Run
+- [x] `P9-M102` **PASS** (verified `.github/workflows/release-0-ci.yml`, `scripts/release0_verification.sh`, and run `47477379598` setup `env`: `NODE_VERSION=22.20.0`, `PNPM_VERSION=10.16.0`, `UV_VERSION=0.12.3`, `PLAYWRIGHT_VERSION=1.55.0`, `IOAI_PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.55.0-noble`, frozen lockfile flags used). Run
       `rg -n "NODE_VERSION|PNPM_VERSION|UV_VERSION|PLAYWRIGHT_VERSION|frozen"
       .github/workflows/release-0-ci.yml scripts/release0_verification.sh` and
       compare the output with the Actions setup logs. Pass if versions match the
@@ -542,16 +542,16 @@ accept the limitation; it must not be represented as tested support.
 
 | Area | Checks | Result | Evidence/defect/accepted limitation |
 | --- | --- | --- | --- |
-| Safety and deployed health | `P9-M001`–`P9-M013` | | |
-| Current branded browsers | `P9-M020`–`P9-M024` | | |
-| Screen reader | `P9-M030`–`P9-M039` | | |
-| Physical keyboard | `P9-M040`–`P9-M045` | | |
-| Grayscale/zoom/display | `P9-M050`–`P9-M054` | | |
-| Physical touch | `P9-M060`–`P9-M064` | | |
+| Safety and deployed health | `P9-M001`–`P9-M013` | PARTIAL | `P9-M001`–`P9-M008` PASS (`P9-M008` warning); `P9-M011`–`P9-M013` PASS; `P9-M010` local WSL2 host failed at `ubuntu26.04-x64` browser timeout (superseded by 5/5 GitHub CI pass at `5958829`) |
+| Current branded browsers | `P9-M020`–`P9-M024` | NOT RUN | Smoke-checked via built-in browser subagent only |
+| Screen reader | `P9-M030`–`P9-M039` | NOT RUN | |
+| Physical keyboard | `P9-M040`–`P9-M045` | NOT RUN | |
+| Grayscale/zoom/display | `P9-M050`–`P9-M054` | NOT RUN | |
+| Physical touch | `P9-M060`–`P9-M064` | NOT RUN | |
 | Privacy/no-auth boundary | `P9-M070`–`P9-M075` | PARTIAL | `P9-M070`–`P9-M071` PASS; `P9-M072`–`P9-M075` NOT RUN |
-| Health and observability | `P9-M080`–`P9-M084` | PARTIAL | `P9-M080`–`P9-M082` PASS (WSL2 `rg` shimmed to `grep` for `P9-M081`–`P9-M082`); `P9-M083`–`P9-M084` NOT RUN |
+| Health and observability | `P9-M080`–`P9-M084` | PARTIAL | `P9-M080`–`P9-M082` PASS (fixed in `9c8acf1` to use `grep` instead of `rg`); `P9-M083`–`P9-M084` NOT RUN |
 | Backup/recovery policy | `P9-M090`–`P9-M095` | PARTIAL | `P9-M090` PASS (`50.34s`, fingerprints match, Linux `corepack pnpm` in `/tmp/rgbin`); `P9-M091`–`P9-M095` NOT RUN |
-| Hosted CI/platforms | `P9-M100`–`P9-M105` | PARTIAL | `P9-M102` PARTIAL (local workflow/script pins verified); `P9-M100`–`P9-M101`, `P9-M103`–`P9-M105` NOT RUN |
+| Hosted CI/platforms | `P9-M100`–`P9-M105` | PARTIAL | `P9-M100`–`P9-M102` PASS (run `47477379598`, 5/5 jobs at `5958829`); `P9-M103`–`P9-M105` NOT RUN |
 
 Criterion mapping:
 
@@ -570,11 +570,14 @@ Criterion mapping:
 Failures/blockers:
 1. `P9-M010` (`compose` host runner): Playwright `1.55.0` does not support `chromium` install on WSL2 `ubuntu26.04-x64` (`ERROR: Playwright does not support chromium on ubuntu26.04-x64`), and `compose_lifecycle_check.sh` archives committed `HEAD`; all `browser` Playwright suites (`accessibility-responsive` 4/4, `learner-solving-loop` 30/30 across 5 profiles, `editorial-publication` 12/12 across 3 browsers, `manual-assessment` 9/9 across 3 browsers) passed inside `mcr.microsoft.com/playwright:v1.55.0-noble`.
 2. Windows Y:\ bind-mount: Running `docker compose` from Windows `Y:\home\hoangcongtbinh\ioai-training-platform` mounted an empty `/app` inside the container (`No pyproject.toml found`); stack must be started from WSL2 (`/home/hoangcongtbinh/ioai-training-platform`).
-3. Fixed in working tree (uncommitted):
+3. Fixed and committed (`81fbfde`, `9c8acf1`, `ec6e3a6`, `c6603ae`, `969994a`, `5958829`):
    - `backend/src/ioai/adapters/database/problem_repository.py`: fixed 2 `pyright` `reportArgumentType` errors (`_optional_dict`) and regenerated `backend/generated/openapi.json` + `frontend/packages/api-client/src/generated/openapi.ts`.
-   - `frontend/apps/studio/app/globals.css`: fixed WCAG 2.2 AA contrast for `.id-badge-label`, `.problem-slug-text.placeholder`, `.status-label[data-status="archived"]` / `.meta-status-tag.status-archived`, and `.save-state-text.readonly`; fixed 360px and 200%-zoom horizontal overflow on `.editor-dark-header` and `.editor-meta-content`.
+   - `frontend/apps/studio/app/globals.css`: fixed WCAG 2.2 AA contrast, 360px/200%-zoom horizontal overflow, and mobile `.studio-header` button wrapping for `.preview-width-controls`.
    - `frontend/apps/studio/src/components/author-problems-view.tsx`: fixed `AuthorProblemsView` `<time title>` SSR hydration mismatch by pinning `timeZone: 'UTC'`.
    - `frontend/tests/e2e/accessibility-responsive.spec.ts`: clicked `6. Review & publish` tab before asserting `Publish` dialog focus trap.
+   - `scripts/observability_check.sh`, `scripts/health_dependency_check.sh`, `scripts/public_isolation_check.sh`: replaced `rg` with standard `grep`.
+   - `scripts/learner_system_check.sh`, `scripts/author_system_check.sh`, `scripts/release0_verification.sh`: exported `LOCAL_UID`/`LOCAL_GID` and cleaned `.next` before restarting dev containers.
+   - `frontend/apps/learn/src/components/response-form.tsx`, `frontend/tests/e2e/manual-assessment.spec.ts`, `frontend/tests/e2e/learner-solving-loop.spec.ts`: waited for `form.response-form` hydration (`data-hydrated="true"`), assessment queue loading completion, and dynamic route URL transitions on WebKit.
 
 Checks not run and why:
 - `P9-M020`–`P9-M024`: Branded desktop/mobile browser matrix not run (only smoke-checked Learn/Studio UI, 360px/1440px responsive, search/topic/reload, problem detail/feedback, draft/validate/preview via built-in browser subagent).
@@ -582,7 +585,7 @@ Checks not run and why:
 - `P9-M072`–`P9-M075`: Canary/UI abuse/LAN exposure checks not run (`P9-M070`–`P9-M071` PASS).
 - `P9-M083`–`P9-M084`: UI operation-event log check and schema-outdated comparison not run (`P9-M080`–`P9-M082` PASS).
 - `P9-M091`–`P9-M095`: Two-operator script review and production backup provider/policy sign-off not run (`P9-M090` isolated rehearsal PASS in `50.34s`).
-- `P9-M100`–`P9-M105`: Hosted CI run/artifacts and clean-checkout platform runs not run (`P9-M102` local pin inspection PARTIAL).
+- `P9-M103`–`P9-M105`: Clean-checkout macOS/Windows platform runs not run (`P9-M100`–`P9-M102` PASS for GitHub Actions run `47477379598` at `5958829`).
 
 Accepted limitations and approver:
 
