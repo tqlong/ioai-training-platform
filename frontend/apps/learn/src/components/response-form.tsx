@@ -14,12 +14,17 @@ type Schema = PublicProblemDetail['response_schema'];
 type Props = { schema: Schema; onSubmit: (response: LearnerResponse) => void };
 
 export function ResponseForm({ schema, onSubmit }: Props) {
+  const [hydrated, setHydrated] = useState(false);
   const [single, setSingle] = useState('');
   const [multiple, setMultiple] = useState<string[]>([]);
   const [text, setText] = useState(schema.starter_code ?? '');
   const [error, setError] = useState('');
   const errorRef = useRef<HTMLParagraphElement>(null);
   const choices = (schema.choices ?? []).map(choice);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
     if (error) {
@@ -50,7 +55,7 @@ export function ResponseForm({ schema, onSubmit }: Props) {
     onSubmit(response);
   };
 
-  return <form className="response-form" onSubmit={submit} noValidate>
+  return <form className="response-form" data-hydrated={hydrated ? 'true' : 'false'} onSubmit={submit} noValidate>
     {schema.type === 'QUIZ_SINGLE' || schema.type === 'QUIZ_MULTIPLE' ? <fieldset>
       <legend>{schema.type === 'QUIZ_SINGLE' ? 'Choose one answer' : 'Choose all that apply'}</legend>
       {choices.map((item) => <label key={item.id}><input type={schema.type === 'QUIZ_SINGLE' ? 'radio' : 'checkbox'} name="choice" value={item.id} checked={schema.type === 'QUIZ_SINGLE' ? single === item.id : multiple.includes(item.id)} onChange={() => schema.type === 'QUIZ_SINGLE' ? setSingle(item.id) : setMultiple(current => current.includes(item.id) ? current.filter(id => id !== item.id) : [...current, item.id])} /> <span>{item.label}</span></label>)}

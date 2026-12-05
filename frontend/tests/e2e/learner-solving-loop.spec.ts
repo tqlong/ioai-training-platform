@@ -192,6 +192,8 @@ test.describe.serial('Release 0 learner solving loop', () => {
 
 async function solve(page: Page, slug: string, answer: () => Promise<unknown>, expected: string) {
   await page.goto(`${learnBase}/problems/${slug}?return_to=${encodeURIComponent('/problems?stage=AI_1_FOUNDATIONS')}`);
+  await expect(page.locator('form.response-form'))
+    .toHaveAttribute('data-hydrated', 'true', { timeout: 15_000 });
   await answer();
   await page.getByRole('button', { name: 'Submit answer' }).click();
   await expect(page.getByText(expected, { exact: false })).toBeVisible();

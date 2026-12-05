@@ -16,16 +16,7 @@ test('runs the snapshot-bound human queue, result, and correction journey', asyn
   const slug = `assessment-system-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const published = await createHumanProblem(request, slug, 'PUBLISHED');
 
-  await page.goto(`${learnBase}/problems/${slug}`);
-  await page.getByRole('textbox', { name: 'Short answer' }).fill('Old snapshot answer.');
-  const submittedResponse = page.waitForResponse(response => (
-    response.url().includes(`/api/v1/problems/${slug}/submissions`)
-    && response.request().method() === 'POST'
-  ));
-  await page.getByRole('button', { name: 'Submit answer' }).click();
-  const firstSubmission = await submittedResponse;
-  await expectApiOk(firstSubmission);
-  const first = await firstSubmission.json() as { attempt_id: string; receipt: string };
+  const first = await submitShortAnswer(page, slug, 'Old snapshot answer.');
   await expect(page.getByText('waiting for assessment', { exact: false })).toBeVisible();
   const localHistory = await page.evaluate(() => JSON.parse(
     localStorage.getItem('ioai.learn.submissions.v1') ?? '[]',
@@ -85,7 +76,8 @@ test('runs the snapshot-bound human queue, result, and correction journey', asyn
 
   await page.goto(`${learnBase}/submissions`);
   await page.locator(`a[href="/submissions/${first.attempt_id}"]`).click();
-  await expect(page.getByText('Passed', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/submissions/${first.attempt_id}$`), { timeout: 15_000 });
+  await expect(page.getByText('Passed', { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Rubric result' })).toBeVisible();
   await expect(page.getByText('Safe learner feedback.')).toBeVisible();
 
@@ -120,7 +112,7 @@ test('runs the snapshot-bound human queue, result, and correction journey', asyn
   await expect(page.getByText(/Version 2/)).toBeVisible();
 
   await page.goto(`${learnBase}/submissions/${first.attempt_id}`);
-  await expect(page.getByText('Assessed — not yet passed')).toBeVisible();
+  await expect(page.getByText('Assessed — not yet passed')).toBeVisible({ timeout: 15_000 });
   const finalDetail = await request.get(`${apiBase}/author/assessments/${first.attempt_id}`);
   await expectApiOk(finalDetail);
   expect((await finalDetail.json()).decision_history).toHaveLength(2);
@@ -213,16 +205,7 @@ test('keeps storage-disabled mobile submission and keyboard assessment usable', 
       value: () => { throw new DOMException('blocked'); },
     });
   });
-  await page.goto(`${learnBase}/problems/${slug}`);
-  await page.getByRole('textbox', { name: 'Short answer' }).fill('Storage-free answer.');
-  const submittedResponse = page.waitForResponse(response => (
-    response.url().includes(`/api/v1/problems/${slug}/submissions`)
-    && response.request().method() === 'POST'
-  ));
-  await page.getByRole('button', { name: 'Submit answer' }).click();
-  const submitted = await submittedResponse;
-  await expectApiOk(submitted);
-  const { attempt_id: attemptId } = await submitted.json() as { attempt_id: string };
+  const { attempt_id: attemptId } = await submitShortAnswer(page, slug, 'Storage-free answer.');
   await expect(page.getByText('waiting for assessment', { exact: false })).toBeVisible();
   await page.goto(`${learnBase}/submissions`);
   await expect(page.getByText('No submissions are stored on this device yet.')).toBeVisible();
@@ -332,6 +315,21 @@ async function editorialCommand(
 
 function automatedComponent(components: Array<Record<string, unknown>>) {
   return components.find(component => component.method === 'EXACT_MATCH');
+}
+
+async function submitShortAnswer(page: Page, slug: string, answer: string) {
+  await page.goto(`${learnBase}/problems/${slug}`);
+  await expect(page.locator('form.response-form'))
+    .toHaveAttribute('data-hydrated', 'true', { timeout: 15_000 });
+  await page.getByRole('textbox', { name: 'Short answer' }).fill(answer);
+  const submittedResponse = page.waitForResponse(response => (
+    response.url().includes(`/api/v1/problems/${slug}/submissions`)
+    && response.request().method() === 'POST'
+  ));
+  await page.getByRole('button', { name: 'Submit answer' }).click();
+  const submitted = await submittedResponse;
+  await expectApiOk(submitted);
+  return await submitted.json() as { attempt_id: string; receipt: string };
 }
 
 async function expectApiOk(response: APIResponse) {
