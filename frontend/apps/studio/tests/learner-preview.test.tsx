@@ -147,4 +147,12 @@ describe('isolated learner preview', () => {
     expect(screen.getByText('(content.summary.vi)')).toBeTruthy();
     expect(screen.getByText('(content.blocks.0.content.vi)')).toBeTruthy();
   });
+
+  it('focuses the Draft preview - not public banner on mount without adding an extra tab stop', async () => {
+    render(<LearnerPreview initialDraft={draft} previewDraft={async () => preview} />);
+    const banner = screen.getByRole('region', { name: 'Draft preview - not public' });
+    expect(banner.tabIndex).toBe(-1);
+    expect(document.activeElement).toBe(banner);
+    await screen.findByRole('heading', { name: 'Precision basics' });
+  });
 });

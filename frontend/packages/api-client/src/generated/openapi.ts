@@ -73,6 +73,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/author/problems/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export Problems */
+        post: operations["export_problems_api_v1_author_problems_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/author/problems/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Problems */
+        post: operations["import_problems_api_v1_author_problems_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/author/problems/import-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Template */
+        get: operations["get_import_template_api_v1_author_problems_import_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/author/problems/{problem_id}": {
         parameters: {
             query?: never;
@@ -547,6 +598,8 @@ export interface components {
             items: components["schemas"]["AssessmentListItemResponse"][];
             /** Next Offset */
             next_offset?: number | null;
+            /** Total */
+            total: number;
         };
         /** AssessmentSelectionRequest */
         AssessmentSelectionRequest: {
@@ -666,6 +719,21 @@ export interface components {
         };
         /** CreateDraftRequest */
         CreateDraftRequest: Record<string, never>;
+        /** CreatedImportedDraftResponse */
+        CreatedImportedDraftResponse: {
+            /** Index */
+            index: number;
+            /** Problem Id */
+            problem_id: string;
+            /** Revision Id */
+            revision_id: string;
+            /** Slug */
+            slug?: string | null;
+            /** Title */
+            title?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** EditorialCommandRequest */
         EditorialCommandRequest: {
             /** Actor Context */
@@ -718,10 +786,84 @@ export interface components {
             /** Request Id */
             request_id?: string | null;
         };
+        /** ExportProblemsRequest */
+        ExportProblemsRequest: {
+            /** Editorial Status */
+            editorial_status?: string | null;
+            /** Problem Ids */
+            problem_ids?: string[] | null;
+            /** Search */
+            search?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImportItemAssessmentResponse */
+        ImportItemAssessmentResponse: {
+            /** Difficulty */
+            difficulty?: string | null;
+            /** Errors */
+            errors: components["schemas"]["ImportItemErrorResponse"][];
+            /** Importable */
+            importable: boolean;
+            /** Index */
+            index: number;
+            /** Preview */
+            preview: {
+                [key: string]: unknown;
+            };
+            /** Slug */
+            slug?: string | null;
+            /** Stage */
+            stage?: string | null;
+            /** Status */
+            status: string;
+            /** Task Type */
+            task_type?: string | null;
+            /** Title */
+            title?: {
+                [key: string]: unknown;
+            } | null;
+            /** Validation Errors */
+            validation_errors: components["schemas"]["ValidationIssueResponse"][];
+            /** Validation Warnings */
+            validation_warnings: components["schemas"]["ValidationIssueResponse"][];
+        };
+        /** ImportItemErrorResponse */
+        ImportItemErrorResponse: {
+            /** Code */
+            code: string;
+            /** Field Path */
+            field_path: string;
+            /** Message */
+            message: string;
+        };
+        /** ImportProblemsRequest */
+        ImportProblemsRequest: {
+            /**
+             * Dry Run
+             * @default true
+             */
+            dry_run: boolean;
+            /** Problems */
+            problems: {
+                [key: string]: unknown;
+            }[];
+            /** Schema Version */
+            schema_version: string;
+        };
+        /** ImportProblemsResponse */
+        ImportProblemsResponse: {
+            /** Created */
+            created: components["schemas"]["CreatedImportedDraftResponse"][];
+            /** Dry Run */
+            dry_run: boolean;
+            /** Items */
+            items: components["schemas"]["ImportItemAssessmentResponse"][];
+            /** Schema Version */
+            schema_version: string;
         };
         /** LocalizedLabelsResponse */
         LocalizedLabelsResponse: {
@@ -779,6 +921,43 @@ export interface components {
             } | null;
             /** Slug */
             slug?: string | null;
+        };
+        /** ProblemBundleItemPayload */
+        ProblemBundleItemPayload: {
+            /** Content */
+            content?: {
+                [key: string]: unknown;
+            } | null;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** Response */
+            response?: {
+                [key: string]: unknown;
+            } | null;
+            /** Scoring */
+            scoring?: {
+                [key: string]: unknown;
+            } | null;
+            /** Slug */
+            slug?: string | null;
+            /** Source Editorial Status */
+            source_editorial_status?: string | null;
+            /** Source Problem Id */
+            source_problem_id?: string | null;
+        };
+        /** ProblemBundleResponse */
+        ProblemBundleResponse: {
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /** Problems */
+            problems: components["schemas"]["ProblemBundleItemPayload"][];
+            /** Schema Version */
+            schema_version: string;
         };
         /** PublicContentBlockResponse */
         PublicContentBlockResponse: {
@@ -1460,6 +1639,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_problems_api_v1_author_problems_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportProblemsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemBundleResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    import_problems_api_v1_author_problems_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportProblemsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportProblemsResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_import_template_api_v1_author_problems_import_template_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemBundleResponse"];
                 };
             };
         };

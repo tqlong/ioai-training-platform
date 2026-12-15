@@ -473,6 +473,184 @@ describe('draft editor coordinator', () => {
     });
   });
 
+  it('does not steal focus on autosave validation and focuses content title when clicked', async () => {
+    const validateDraft = vi.fn(async () => ({
+      revision_id: 'revision-1',
+      revision_version: 2,
+      publication_eligible: false,
+      errors: [
+        {
+          code: 'CURRICULUM_MISSING',
+          section: 'CURRICULUM' as const,
+          field_path: 'metadata.stage',
+          message: 'Complete metadata.',
+          severity: 'ERROR' as const,
+        },
+        {
+          code: 'REQUIRED_CONTENT_MISSING',
+          section: 'CONTENT' as const,
+          field_path: 'content.title.en',
+          message: 'Complete the English title.',
+          severity: 'ERROR' as const,
+        },
+      ],
+      warnings: [],
+    }));
+    const saveDraft = vi.fn(async (_id, req) => ({
+      ...draft,
+      version: 2,
+      slug: req.slug ?? null,
+    }));
+
+    render(<DraftEditor autosaveDelay={2000} initialDraft={draft} saveDraft={saveDraft} validateDraft={validateDraft} />);
+
+    const slugInput = screen.getByRole('textbox', { name: 'URL slug' });
+    slugInput.focus();
+    fireEvent.change(slugInput, { target: { value: 'my-slug' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+
+    await waitFor(() => expect(validateDraft).toHaveBeenCalled());
+    // Saving must not steal focus to the validation panel while editing
+    expect(document.activeElement).toBe(slugInput);
+
+    const titleErrorLink = await screen.findByRole('link', { name: /Complete the English title/ });
+    fireEvent.click(titleErrorLink);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(document.getElementById('field-content-title-en'));
+    });
+  });
+
+  it('updates active section on scroll in All mode', async () => {
+    render(<DraftEditor initialDraft={draft} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+
+    const basicsEl = document.getElementById('basics')!;
+    const contentEl = document.getElementById('content')!;
+    const assessmentEl = document.getElementById('response-scoring')!;
+    const reviewEl = document.getElementById('review-publish')!;
+
+    vi.spyOn(basicsEl, 'getBoundingClientRect').mockReturnValue({ top: -600, height: 300 } as DOMRect);
+    vi.spyOn(contentEl, 'getBoundingClientRect').mockReturnValue({ top: -200, height: 300 } as DOMRect);
+    vi.spyOn(assessmentEl, 'getBoundingClientRect').mockReturnValue({ top: 90, height: 300 } as DOMRect);
+    vi.spyOn(reviewEl, 'getBoundingClientRect').mockReturnValue({ top: 500, height: 300 } as DOMRect);
+
+    fireEvent.scroll(window);
+
+    await waitFor(() => {
+      const assessmentTab = screen.getByRole('button', { name: /3\. Response & Scoring/i });
+      expect(assessmentTab.getAttribute('data-active')).toBe('true');
+    });
+  });
+
+  it('offers Edit as new draft / Address changes / Create new draft in read-only banner for eligible statuses', async () => {
+    const startRevision = vi.fn(async () => ({ ...draft, revision_id: 'rev-next', version: 4, editorial_status: 'DRAFT' }));
+    const onOpenProblem = vi.fn();
+
+    const { rerender } = render(
+      <DraftEditor
+        initialDraft={{ ...draft, revision_id: 'rev-in-review', editorial_status: 'IN_REVIEW', version: 2 }}
+        onOpenProblem={onOpenProblem}
+        startRevision={startRevision}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: /Edit as new draft|Address changes|Create new draft/ })).toBeNull();
+
+    rerender(
+      <DraftEditor
+        initialDraft={{ ...draft, revision_id: 'rev-approved', editorial_status: 'APPROVED', version: 2 }}
+        onOpenProblem={onOpenProblem}
+        startRevision={startRevision}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: /Edit as new draft|Address changes|Create new draft/ })).toBeNull();
+
+    rerender(
+      <DraftEditor
+        initialDraft={{ ...draft, revision_id: 'rev-changes', editorial_status: 'CHANGES_REQUESTED', version: 2 }}
+        onOpenProblem={onOpenProblem}
+        startRevision={startRevision}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Address changes' }));
+    await waitFor(() => {
+      expect(startRevision).toHaveBeenCalledWith('problem-1', expect.objectContaining({
+        source_revision_id: 'rev-changes',
+        expected_version: 2,
+      }));
+      expect(onOpenProblem).toHaveBeenCalledWith('problem-1');
+    });
+
+    rerender(
+      <DraftEditor
+        initialDraft={{ ...draft, revision_id: 'rev-archived', editorial_status: 'ARCHIVED', version: 3 }}
+        onOpenProblem={onOpenProblem}
+        startRevision={startRevision}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Create new draft' })).toBeTruthy();
+
+    rerender(
+      <DraftEditor
+        initialDraft={{ ...draft, revision_id: 'rev-published', editorial_status: 'PUBLISHED', version: 3 }}
+        onOpenProblem={onOpenProblem}
+        startRevision={vi.fn(async () => {
+          throw new ApiError('SUCCESSOR_EXISTS', 'A draft revision already exists.', 409);
+        })}
+      />,
+    );
+    const editTrigger = screen.getByRole('button', { name: 'Edit as new draft' });
+    editTrigger.focus();
+    fireEvent.click(editTrigger);
+
+    const errorDialog = await screen.findByRole('alertdialog');
+    expect(errorDialog.classList.contains('modal-dialog-centered')).toBe(true);
+    expect(errorDialog.querySelector('.modal-error-icon-wrapper')).toBeTruthy();
+    expect(errorDialog.textContent).toContain('A draft revision already exists.');
+    const closeBtn = screen.getByRole('button', { name: 'Close' });
+    expect(document.activeElement).toBe(closeBtn);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(document.activeElement).toBe(editTrigger);
+  });
+
+  it('switches automatically from All mode to Focus mode when viewport narrows to <= 1023px', () => {
+    const originalMatchMedia = window.matchMedia;
+    let changeHandler: ((event: MediaQueryListEvent) => void) | undefined;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: (_event: string, listener: (event: MediaQueryListEvent) => void) => {
+        changeHandler = listener;
+      },
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const { container } = render(<DraftEditor initialDraft={draft} />);
+      expect(window.matchMedia).toHaveBeenCalledWith('(max-width: 1023px)');
+      const allBtn = screen.getByRole('button', { name: 'All' });
+      const focusBtn = screen.getByRole('button', { name: 'Focus' });
+
+      fireEvent.click(allBtn);
+      expect(container.querySelector('.editor-workspace')?.classList.contains('view-all-mode')).toBe(true);
+      expect(allBtn.getAttribute('aria-pressed')).toBe('true');
+
+      act(() => {
+        changeHandler?.({ matches: true } as MediaQueryListEvent);
+      });
+      expect(container.querySelector('.editor-workspace')?.classList.contains('focus-mode')).toBe(true);
+      expect(focusBtn.getAttribute('aria-pressed')).toBe('true');
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   it('updates state when initialDraft prop changes to another revision', () => {
     const { rerender } = render(<DraftEditor initialDraft={{ ...draft, revision_id: 'rev-1', version: 1 }} />);
     expect(screen.getByText('rev-1')).toBeTruthy();

@@ -302,10 +302,7 @@ def public_problem_router(
     def submit_feedback(
         slug: str, payload: PublicFeedbackRequest, request: Request
     ) -> PublicFeedbackReceipt:
-        scope = (
-            f"{request.client.host if request.client else 'unknown'}|"
-            f"{request.headers.get('user-agent', '')[:160]}"
-        )
+        scope = request.client.host if request.client else "unknown"
         try:
             feedback = service.feedback(
                 SubmitFeedbackCommand(
@@ -575,7 +572,7 @@ def _recommendation_response(
     return PublicProblemRecommendationResponse(
         slug=value.slug,
         permanent_url=value.permanent_url,
-        title=PublicLocalizedTextResponse(**value.title),
+        title=_localized(value.title),
         stage_code=value.stage_code,
         difficulty_code=value.difficulty_code,
         expected_minutes=value.expected_minutes,

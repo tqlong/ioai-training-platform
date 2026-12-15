@@ -1,0 +1,5792 @@
+{
+  "schema_version": "1.0",
+  "problems": [
+    {
+      "slug": "ai-foundations-vector-dot-product",
+      "content": {
+        "title": {
+          "en": "Vector Dot Product in Feature Space",
+          "vi": "Tích vô hướng của vectơ trong không gian đặc trưng",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Compute the dot product of two 3-dimensional feature vectors.",
+          "vi": "Tính tích vô hướng của hai vectơ đặc trưng 3 chiều.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Calculate the dot product of two numerical vectors from their coordinates.",
+            "vi": "Tính tích vô hướng của hai vectơ số từ tọa độ của chúng.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Given feature vector x = [2, -1, 4] and weight vector w = [3, 5, -2], compute the dot product w · x.",
+              "vi": "Cho vectơ đặc trưng x = [2, -1, 4] và vectơ trọng số w = [3, 5, -2]. Hãy tính tích vô hướng w · x.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Multiply corresponding coordinates element-wise and sum the products.",
+              "vi": "Nhân từng cặp tọa độ tương ứng rồi cộng tất cả các tích lại.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "w · x = (3)(2) + (5)(-1) + (-2)(4) = 6 - 5 - 8 = -7. Dot products are the core linear operation inside linear models and neural network layers.",
+              "vi": "w · x = (3)(2) + (5)(-1) + (-2)(4) = 6 - 5 - 8 = -7. Tích vô hướng là phép toán tuyến tính cốt lõi trong mô hình tuyến tính và các tầng mạng nơ-ron.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "INTRODUCTORY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "MATH_LINEAR_ALGEBRA"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "NUMERIC_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "MATH_VECTORS_MATRICES"
+          ]
+        ],
+        "prerequisites": [],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 8,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "NUMERIC_ANSWER",
+        "expected": "-7",
+        "absolute_tolerance": "0.001",
+        "unit": null
+      },
+      "scoring": {
+        "response_type": "NUMERIC_ANSWER",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-matrix-multiplication-shapes",
+      "content": {
+        "title": {
+          "en": "Matrix Multiplication Output Dimensions",
+          "vi": "Kích thước đầu ra của phép nhân ma trận",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Determine valid matrix multiplication pairs and resulting tensor shapes.",
+          "vi": "Xác định cặp ma trận nhân được và kích thước đầu ra tương ứng.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Select the output shape of a valid matrix product in a neural layer.",
+            "vi": "Chọn kích thước đầu ra của phép nhân ma trận hợp lệ trong một tầng mạng nơ-ron.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A mini-batch X has shape (32, 128) (32 samples, 128 features). A linear layer has weight matrix W of shape (128, 64). What is the shape of XW?",
+              "vi": "Một mini-batch X có kích thước (32, 128) (32 mẫu, 128 đặc trưng). Tầng tuyến tính có ma trận trọng số W kích thước (128, 64). Kích thước của XW là bao nhiêu?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "For matrix product A (m x n) and B (n x p), the inner dimension n must match and the output has shape (m x p).",
+              "vi": "Với tích ma trận A (m x n) và B (n x p), chiều ở giữa n phải bằng nhau và kết quả có kích thước (m x p).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "The inner dimension 128 matches, so X (32 x 128) multiplied by W (128 x 64) yields shape (32, 64): 32 samples each projected to 64 features.",
+              "vi": "Chiều ở giữa 128 khớp nhau nên X (32 x 128) nhân W (128 x 64) cho kết quả (32, 64): 32 mẫu, mỗi mẫu được chiếu sang 64 đặc trưng.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "MATH_LINEAR_ALGEBRA"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "MATH_MATRIX_MULTIPLICATION"
+          ],
+          [
+            "TOPIC",
+            "MATH_VECTORS_MATRICES"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-vector-dot-product",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 10,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "(32, 64)",
+              "vi": "(32, 64)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "(64, 32)",
+              "vi": "(64, 32)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "(128, 128)",
+              "vi": "(128, 128)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "Undefined (dimensions incompatible)",
+              "vi": "Không xác định (kích thước không tương thích)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "a"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-matrix-product-entry",
+      "content": {
+        "title": {
+          "en": "Computing a Matrix Product Entry",
+          "vi": "Tính một phần tử trong tích hai ma trận",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Compute a specific entry of a matrix product and connect it to linear transformations.",
+          "vi": "Tính giá trị một phần tử cụ thể của tích ma trận và liên hệ với biến đổi tuyến tính.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Calculate a target entry (i, j) of a matrix product AB without computing the full matrix.",
+            "vi": "Tính toán phần tử (i, j) của tích ma trận AB mà không cần tính toàn bộ ma trận.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Let A = [[1, 3, -1], [0, 2, 4]] and B = [[2, 1], [-1, 0], [3, 2]]. Compute the entry (AB)[2, 1] (2nd row, 1st column, 1-indexed).",
+              "vi": "Cho A = [[1, 3, -1], [0, 2, 4]] và B = [[2, 1], [-1, 0], [3, 2]]. Hãy tính phần tử (AB)[2, 1] (hàng 2, cột 1, đánh số từ 1).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Entry (2, 1) of AB equals the dot product of row 2 of A and column 1 of B.",
+              "vi": "Phần tử (2, 1) của AB chính là tích vô hướng của hàng 2 ma trận A và cột 1 ma trận B.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Row 2 of A is [0, 2, 4] and column 1 of B is [2, -1, 3]. Their dot product is 0*2 + 2*(-1) + 4*3 = 0 - 2 + 12 = 10.",
+              "vi": "Hàng 2 của A là [0, 2, 4] và cột 1 của B là [2, -1, 3]. Tích vô hướng là 0*2 + 2*(-1) + 4*3 = 0 - 2 + 12 = 10.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "MATH_LINEAR_ALGEBRA"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "NUMERIC_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "MATH_MATRIX_MULTIPLICATION"
+          ],
+          [
+            "TOPIC",
+            "MATH_EIGENVALUES_EIGENVECTORS"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-matrix-multiplication-shapes",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "NUMERIC_ANSWER",
+        "expected": "10",
+        "absolute_tolerance": "0.001",
+        "unit": null
+      },
+      "scoring": {
+        "response_type": "NUMERIC_ANSWER",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-conditional-probability-basics",
+      "content": {
+        "title": {
+          "en": "Conditional Probability from a Contingency Table",
+          "vi": "Xác suất có điều kiện từ bảng tần số",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Identify the correct conditional probability from observed spam-filter counts.",
+          "vi": "Xác định xác suất có điều kiện đúng từ bảng đếm bộ lọc thư rác.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Calculate conditional probability P(A | B) from joint event counts.",
+            "vi": "Tính xác suất có điều kiện P(A | B) từ bảng số lượng biến cố đồng thời.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Out of 200 emails, 60 are Spam and 140 are Not Spam. Among the 60 Spam emails, 48 contain the word 'offer'. Among the 140 Not Spam emails, 12 contain 'offer'. What is P(Spam | contains 'offer')?",
+              "vi": "Trong 200 email, có 60 thư Rác và 140 thư Thường. Trong 60 thư Rác, có 48 thư chứa từ 'offer'. Trong 140 thư Thường, có 12 thư chứa từ 'offer'. Xác suất P(Rác | chứa 'offer') là bao nhiêu?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Restrict the denominator to only the emails that contain 'offer'.",
+              "vi": "Thu hẹp mẫu số chỉ còn những email có chứa từ 'offer'.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Total emails containing 'offer' = 48 + 12 = 60. Out of these 60, 48 are Spam, so P(Spam | 'offer') = 48 / 60 = 0.80.",
+              "vi": "Tổng số email chứa 'offer' là 48 + 12 = 60. Trong 60 thư đó có 48 thư Rác, nên P(Rác | 'offer') = 48 / 60 = 0.80.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "INTRODUCTORY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "MATH_PROBABILITY"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "MATH_CONDITIONAL_PROBABILITY"
+          ]
+        ],
+        "prerequisites": [],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 8,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "0.24 (48 / 200)",
+              "vi": "0.24 (48 / 200)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "0.30 (60 / 200)",
+              "vi": "0.30 (60 / 200)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "0.80 (48 / 60)",
+              "vi": "0.80 (48 / 60)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "0.86 (120 / 140)",
+              "vi": "0.86 (120 / 140)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "c"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-bayes-theorem-medical-test",
+      "content": {
+        "title": {
+          "en": "Applying Bayes' Theorem to a Diagnostic Test",
+          "vi": "Áp dụng định lý Bayes cho xét nghiệm chẩn đoán",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Compute the posterior probability of disease given a positive test result.",
+          "vi": "Tính xác suất hậu nghiệm mắc bệnh khi có kết quả xét nghiệm dương tính.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Apply Bayes' theorem to update a prior probability using sensitivity and false-positive rate.",
+            "vi": "Áp dụng định lý Bayes để cập nhật xác suất tiên nghiệm từ độ nhạy và tỷ lệ dương tính giả.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A rare condition affects 1% of a population: P(D) = 0.01. A diagnostic test has sensitivity P(+ | D) = 0.90 and false-positive rate P(+ | not D) = 0.05. Compute the posterior probability P(D | +) rounded to 3 decimal places.",
+              "vi": "Một bệnh hiếm gặp ảnh hưởng 1% dân số: P(D) = 0.01. Xét nghiệm có độ nhạy P(+ | D) = 0.90 và tỷ lệ dương tính giả P(+ | không D) = 0.05. Hãy tính xác suất hậu nghiệm P(D | +) làm tròn đến 3 chữ số thập phân.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "First find P(+) = P(+ | D)P(D) + P(+ | not D)P(not D), then divide P(+ | D)P(D) by P(+).",
+              "vi": "Trước hết tính P(+) = P(+ | D)P(D) + P(+ | không D)P(không D), sau đó lấy P(+ | D)P(D) chia cho P(+).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "P(+) = 0.90 * 0.01 + 0.05 * 0.99 = 0.009 + 0.0495 = 0.0585. Thus P(D | +) = 0.009 / 0.0585 = 0.1538..., which rounds to 0.154. Even a 90%-sensitive test has low positive predictive value when the base rate is low.",
+              "vi": "P(+) = 0.90 * 0.01 + 0.05 * 0.99 = 0.009 + 0.0495 = 0.0585. Vậy P(D | +) = 0.009 / 0.0585 ≈ 0.154. Ngay cả xét nghiệm nhạy 90% vẫn có tỷ lệ dương tính thật thấp khi tỷ lệ nền hiếm.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "MATH_PROBABILITY"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "NUMERIC_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "MATH_BAYES_THEOREM"
+          ],
+          [
+            "TOPIC",
+            "MATH_CONDITIONAL_PROBABILITY"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-conditional-probability-basics",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 15,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "NUMERIC_ANSWER",
+        "expected": "0.154",
+        "absolute_tolerance": "0.002",
+        "unit": "probability"
+      },
+      "scoring": {
+        "response_type": "NUMERIC_ANSWER",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-expectation-variance-properties",
+      "content": {
+        "title": {
+          "en": "Properties of Expectation and Variance",
+          "vi": "Tính chất của kỳ vọng và phương sai",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Select all true identities for linear transformations of random variables.",
+          "vi": "Chọn tất cả các đẳng thức đúng khi biến đổi tuyến tính biến ngẫu nhiên.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Select valid linearity properties of expectation and scaling rules for variance.",
+            "vi": "Chọn tính chất tuyến tính đúng của kỳ vọng và quy tắc co giãn của phương sai.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Let X and Y be independent random variables with finite variance, and let a, b be constants. Which of the following statements are ALWAYS true?",
+              "vi": "Cho X và Y là hai biến ngẫu nhiên độc lập có phương sai hữu hạn, và a, b là hằng số. Những khẳng định nào sau đây LUÔN ĐÚNG?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Expectation is linear even without independence; variance ignores additive shifts and squares multiplicative constants.",
+              "vi": "Kỳ vọng luôn có tính tuyến tính; phương sai không đổi khi cộng hằng số và nhân bình phương hệ số.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "E[aX + b] = aE[X] + b and E[X + Y] = E[X] + E[Y] always hold. Var(aX + b) = a^2 Var(X), not a Var(X). For independent X and Y, Var(X + Y) = Var(X) + Var(Y).",
+              "vi": "E[aX + b] = aE[X] + b và E[X + Y] = E[X] + E[Y] luôn đúng. Var(aX + b) = a^2 Var(X) chứ không phải a Var(X). Với X, Y độc lập thì Var(X + Y) = Var(X) + Var(Y).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "MATH_PROBABILITY"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_MULTIPLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "MATH_EXPECTATION_VARIANCE"
+          ],
+          [
+            "TOPIC",
+            "MATH_PROBABILITY_DISTRIBUTIONS"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "RECOMMENDED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-bayes-theorem-medical-test",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_MULTIPLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "E[aX + b] = aE[X] + b",
+              "vi": "E[aX + b] = aE[X] + b",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "Var(aX + b) = a * Var(X)",
+              "vi": "Var(aX + b) = a * Var(X)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Var(aX + b) = a^2 * Var(X)",
+              "vi": "Var(aX + b) = a^2 * Var(X)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "Var(X + Y) = Var(X) + Var(Y) (since X, Y are independent)",
+              "vi": "Var(X + Y) = Var(X) + Var(Y) (vì X, Y độc lập)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_ids": [
+          "a",
+          "c",
+          "d"
+        ]
+      },
+      "scoring": {
+        "response_type": "QUIZ_MULTIPLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-python-collections-comprehensions",
+      "content": {
+        "title": {
+          "en": "Python List Comprehensions and Dictionary Lookup",
+          "vi": "List Comprehension và tra cứu từ điển trong Python",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Trace a Python list comprehension used to filter and transform feature records.",
+          "vi": "Theo dõi kết quả của một biểu thức list comprehension dùng để lọc và biến đổi dữ liệu.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Interpret Python list comprehension syntax with conditional filtering.",
+            "vi": "Diễn giải cú pháp list comprehension trong Python kết hợp điều kiện lọc.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "What is the output of `scores = {'a': 0.9, 'b': 0.4, 'c': 0.7}; [k.upper() for k, v in scores.items() if v >= 0.7]`?",
+              "vi": "Kết quả của đoạn mã `scores = {'a': 0.9, 'b': 0.4, 'c': 0.7}; [k.upper() for k, v in scores.items() if v >= 0.7]` là gì?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Check which key-value pairs satisfy `v >= 0.7`, then apply `k.upper()`.",
+              "vi": "Kiểm tra các cặp khóa-giá trị thỏa mãn `v >= 0.7`, sau đó áp dụng `k.upper()`.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Only 'a' (0.9) and 'c' (0.7) satisfy v >= 0.7, so the comprehension produces ['A', 'C'].",
+              "vi": "Chỉ có 'a' (0.9) và 'c' (0.7) thỏa mãn v >= 0.7, nên kết quả là ['A', 'C'].",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "INTRODUCTORY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "PROG_PYTHON"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "PYTHON_COLLECTIONS"
+          ],
+          [
+            "TOPIC",
+            "PYTHON_SYNTAX"
+          ]
+        ],
+        "prerequisites": [],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "CODE"
+          ]
+        ],
+        "expected_minutes": 8,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "['A', 'B', 'C']",
+              "vi": "['A', 'B', 'C']",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "['A', 'C']",
+              "vi": "['A', 'C']",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "['A']",
+              "vi": "['A']",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "[0.9, 0.7]",
+              "vi": "[0.9, 0.7]",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "b"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-numpy-vectorization-broadcasting",
+      "content": {
+        "title": {
+          "en": "NumPy Vectorization and Broadcasting Rules",
+          "vi": "Vectơ hóa và quy tắc Broadcasting trong NumPy",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Identify valid broadcasting shapes and benefits of vectorized NumPy operations.",
+          "vi": "Nhận diện các cặp kích thước hợp lệ khi broadcasting và lợi ích của vectơ hóa trong NumPy.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Select valid NumPy broadcasting shapes and vectorization properties.",
+            "vi": "Chọn các cặp kích thước broadcasting hợp lệ và tính chất đúng của vectơ hóa NumPy.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Which of the following statements about NumPy broadcasting and vectorization are TRUE?",
+              "vi": "Những khẳng định nào sau đây về broadcasting và vectơ hóa trong NumPy là ĐÚNG?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Compare shapes from right to left: dimensions match if they are equal or one of them is 1.",
+              "vi": "So sánh kích thước từ phải sang trái: hai chiều tương thích nếu bằng nhau hoặc một trong hai bằng 1.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Comparing right-to-left: (32, 10) + (10,) aligns 10 with 10 and broadcasts 32; (32, 10) + (32, 1) broadcasts 1 to 10; (32, 10) + (32,) fails because 10 != 32. Vectorization delegates loops to compiled C code.",
+              "vi": "So sánh từ phải sang trái: (32, 10) + (10,) khớp chiều 10 và mở rộng 32; (32, 10) + (32, 1) mở rộng 1 thành 10; (32, 10) + (32,) lỗi vì 10 != 32. Vectơ hóa đẩy vòng lặp xuống mã C biên dịch.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "PROG_PYTHON"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_MULTIPLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "LIB_NUMPY"
+          ],
+          [
+            "TOPIC",
+            "COMPUTING_VECTORIZATION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-python-collections-comprehensions",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "CODE"
+          ]
+        ],
+        "expected_minutes": 10,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_MULTIPLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Adding array shape (32, 10) and shape (10,) is valid via broadcasting.",
+              "vi": "Cộng mảng kích thước (32, 10) với (10,) hợp lệ nhờ broadcasting.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "Adding array shape (32, 10) and shape (32,) is valid via broadcasting.",
+              "vi": "Cộng mảng kích thước (32, 10) với (32,) hợp lệ nhờ broadcasting.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Adding array shape (32, 10) and shape (32, 1) is valid via broadcasting.",
+              "vi": "Cộng mảng kích thước (32, 10) với (32, 1) hợp lệ nhờ broadcasting.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "Vectorized NumPy operations avoid Python loop overhead.",
+              "vi": "Phép toán vectơ hóa trong NumPy tránh được chi phí vòng lặp Python.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_ids": [
+          "a",
+          "c",
+          "d"
+        ]
+      },
+      "scoring": {
+        "response_type": "QUIZ_MULTIPLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-implement-min-max-scaler",
+      "content": {
+        "title": {
+          "en": "Implement Min-Max Feature Normalization",
+          "vi": "Cài đặt hàm chuẩn hóa đặc trưng Min-Max",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Write a Python function to scale a numeric list into [0.0, 1.0] safely.",
+          "vi": "Viết hàm Python đưa một danh sách số về đoạn [0.0, 1.0] có xử lý trường hợp biên.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Implement min-max normalization in Python including the zero-range edge case.",
+            "vi": "Cài đặt chuẩn hóa min-max bằng Python có xử lý trường hợp biên khoảng giá trị bằng 0.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Implement `min_max_scale(values: list[float]) -> list[float]` that maps each value x to `(x - min_v) / (max_v - min_v)`. If all elements are equal (`max_v == min_v`), return a list of `0.0` of the same length. If `values` is empty, return `[]`.",
+              "vi": "Viết hàm `min_max_scale(values: list[float]) -> list[float]` ánh xạ mỗi giá trị x thành `(x - min_v) / (max_v - min_v)`. Nếu mọi phần tử bằng nhau (`max_v == min_v`), trả về danh sách toàn `0.0` cùng độ dài. Nếu `values` rỗng, trả về `[]`.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Guard `not values` first, then compute `min_v = min(values)` and `max_v = max(values)` before dividing.",
+              "vi": "Kiểm tra `not values` trước, sau đó tính `min_v = min(values)` và `max_v = max(values)` rồi mới chia.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Handling empty input and `span == 0` prevents `ValueError` and `ZeroDivisionError` in preprocessing pipelines.",
+              "vi": "Xử lý đầu vào rỗng và `span == 0` giúp tránh lỗi `ValueError` và `ZeroDivisionError` trong pipeline tiền xử lý.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "PROG_PYTHON"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "DATA_CLEANING"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "CODE_FUNCTION"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "PYTHON_FUNCTIONS"
+          ],
+          [
+            "TOPIC",
+            "DATA_NORMALIZATION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-numpy-vectorization-broadcasting",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "CODE"
+          ]
+        ],
+        "expected_minutes": 20,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "BROWSER"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 1,
+          "ram_mb": 256,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 64,
+          "runtime_seconds": 5,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "CODE_FUNCTION",
+        "language": "PYTHON",
+        "signature": "def min_max_scale(values: list[float]) -> list[float]:",
+        "starter_code": "def min_max_scale(values: list[float]) -> list[float]:\n    # TODO: handle empty list and constant values\n    pass\n",
+        "public_tests": [
+          {
+            "id": "pub-1",
+            "invocation": "min_max_scale([10.0, 20.0, 30.0])",
+            "expected": "[0.0, 0.5, 1.0]"
+          },
+          {
+            "id": "pub-2",
+            "invocation": "min_max_scale([5.0, 5.0, 5.0])",
+            "expected": "[0.0, 0.0, 0.0]"
+          }
+        ],
+        "hidden_tests": [
+          {
+            "id": "hid-1",
+            "invocation": "min_max_scale([])",
+            "expected": "[]"
+          },
+          {
+            "id": "hid-2",
+            "invocation": "min_max_scale([-2.0, 0.0, 2.0])",
+            "expected": "[0.0, 0.5, 1.0]"
+          }
+        ],
+        "rubric_guidance": "Check empty-list guard, constant-array zero-division guard, and exact linear scaling."
+      },
+      "scoring": {
+        "response_type": "CODE_FUNCTION",
+        "pass_threshold": "0.7",
+        "components": [
+          {
+            "method": "RUBRIC_HUMAN",
+            "weight": "1.0",
+            "configuration": {
+              "criteria": [
+                {
+                  "id": "scaling_formula",
+                  "title": {
+                    "en": "Correct Min-Max Formula",
+                    "vi": "Công thức Min-Max đúng",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Computes (x - min) / (max - min) accurately.",
+                    "vi": "Tính (x - min) / (max - min) chính xác.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Minor arithmetic issue",
+                        "vi": "Sai sót nhỏ phép tính",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Formula mostly right with minor indexing or float issue.",
+                        "vi": "Công thức gần đúng nhưng có lỗi nhỏ.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "All standard inputs map accurately to [0.0, 1.0].",
+                        "vi": "Mọi đầu vào chuẩn đều ánh xạ chính xác về [0.0, 1.0].",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                },
+                {
+                  "id": "edge_cases",
+                  "title": {
+                    "en": "Edge Case Guards",
+                    "vi": "Xử lý trường hợp biên",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Handles empty list and constant-value list without crashing.",
+                    "vi": "Xử lý danh sách rỗng và danh sách các giá trị bằng nhau.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Handles one edge case",
+                        "vi": "Xử lý được 1 trường hợp biên",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Guards either empty input or zero span, but not both.",
+                        "vi": "Chỉ xử lý rỗng hoặc chỉ xử lý mẫu số 0.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Safely handles both empty lists and constant values.",
+                        "vi": "Xử lý an toàn cả danh sách rỗng và danh sách đồng nhất.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                }
+              ],
+              "reviewer_guidance": "Verify guards for empty input and max_v == min_v before reviewing formula.",
+              "exemplar": "def min_max_scale(values: list[float]) -> list[float]:\n    if not values:\n        return []\n    lo, hi = min(values), max(values)\n    if hi == lo:\n        return [0.0 for _ in values]\n    span = hi - lo\n    return [(x - lo) / span for x in values]\n"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-missing-values-imputation",
+      "content": {
+        "title": {
+          "en": "Choosing an Imputation Strategy for Skewed Data",
+          "vi": "Chọn chiến lược điền khuyết cho dữ liệu lệch",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Select the most appropriate imputation method when a numeric feature has extreme outliers.",
+          "vi": "Chọn phương pháp điền giá trị thiếu phù hợp khi đặc trưng số có ngoại lai lớn.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Select a robust missing-value imputation strategy for skewed tabular data.",
+            "vi": "Lựa chọn chiến lược điền giá trị thiếu vững với ngoại lai cho dữ liệu dạng bảng bị lệch.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A household-income column has 5% missing values and several extreme billionaire outliers. Which simple numeric imputation statistic is most robust to those outliers?",
+              "vi": "Một cột thu nhập hộ gia đình bị thiếu 5% dữ liệu và có một số giá trị ngoại lai rất lớn (tỷ phú). Thống kê điền khuyết đơn giản nào ít bị ảnh hưởng bởi ngoại lai nhất?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Think about how mean vs. median responds when a single value is 1000x larger than the rest.",
+              "vi": "So sánh mức độ thay đổi của trung bình (mean) và trung vị (median) khi có một giá trị lớn gấp 1000 lần phần còn lại.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "The median depends only on rank order, not extreme magnitudes, making it far more robust than the mean for skewed distributions.",
+              "vi": "Trung vị chỉ phụ thuộc vào thứ tự xếp hạng chứ không phụ thuộc vào độ lớn cực đoan, nên vững hơn trung bình rất nhiều với phân phối lệch.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "INTRODUCTORY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "DATA_CLEANING"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "DATA_MISSING_VALUES"
+          ],
+          [
+            "TOPIC",
+            "DATA_TYPES"
+          ]
+        ],
+        "prerequisites": [],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 8,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Mean imputation",
+              "vi": "Điền bằng trung bình (Mean)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "Median imputation",
+              "vi": "Điền bằng trung vị (Median)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Maximum value imputation",
+              "vi": "Điền bằng giá trị lớn nhất (Max)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "Replace with 0",
+              "vi": "Thay thế bằng số 0",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "b"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-zscore-standardization",
+      "content": {
+        "title": {
+          "en": "Computing a Z-Score Standardized Feature",
+          "vi": "Tính giá trị chuẩn hóa Z-Score",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Standardize a single feature observation using sample mean and standard deviation.",
+          "vi": "Chuẩn hóa một giá trị đặc trưng bằng trung bình và độ lệch chuẩn.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Calculate the z-score standardized value of a feature observation.",
+            "vi": "Tính giá trị chuẩn hóa z-score của một quan sát đặc trưng.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "In a training set, the 'age' feature has mean mu = 30 and standard deviation sigma = 5. What is the standardized z-score for a sample with age = 42?",
+              "vi": "Trong tập huấn luyện, đặc trưng 'tuổi' có trung bình mu = 30 và độ lệch chuẩn sigma = 5. Giá trị z-score chuẩn hóa cho mẫu có tuổi = 42 là bao nhiêu?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Use z = (x - mu) / sigma.",
+              "vi": "Áp dụng công thức z = (x - mu) / sigma.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "z = (42 - 30) / 5 = 12 / 5 = 2.4.",
+              "vi": "z = (42 - 30) / 5 = 12 / 5 = 2.4.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "DATA_CLEANING"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "MATH_STATISTICS"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "NUMERIC_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "DATA_STANDARDIZATION"
+          ],
+          [
+            "TOPIC",
+            "DATA_NORMALIZATION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-missing-values-imputation",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 10,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "NUMERIC_ANSWER",
+        "expected": "2.4",
+        "absolute_tolerance": "0.001",
+        "unit": "z-score"
+      },
+      "scoring": {
+        "response_type": "NUMERIC_ANSWER",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-train-val-test-split-leakage",
+      "content": {
+        "title": {
+          "en": "Preventing Data Leakage During Train-Test Splitting",
+          "vi": "Ngăn ngừa rò rỉ dữ liệu khi chia tập huấn luyện–kiểm thử",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Identify preprocessing practices that cause or prevent data leakage across splits.",
+          "vi": "Nhận diện các thao tác tiền xử lý gây ra hoặc ngăn chặn rò rỉ dữ liệu giữa các tập.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Select preprocessing workflows that avoid leaking test-set statistics into training.",
+            "vi": "Lựa chọn quy trình tiền xử lý tránh làm rò rỉ thống kê từ tập kiểm thử sang tập huấn luyện.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Which of the following practices are CORRECT for preventing data leakage when preparing a tabular dataset?",
+              "vi": "Những thao tác nào sau đây là ĐÚNG để ngăn chặn rò rỉ dữ liệu khi chuẩn bị tập dữ liệu dạng bảng?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Any parameter estimated from data (mean, std, vocabulary, PCA) must be fit ONLY on the training split.",
+              "vi": "Mọi tham số ước lượng từ dữ liệu (trung bình, độ lệch chuẩn, từ điển, PCA) chỉ được fit trên tập huấn luyện.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Split first, then fit scalers/imputers on train only and transform validation/test using the training parameters. Fitting on the full dataset leaks test distribution information.",
+              "vi": "Phải chia tập trước, sau đó chỉ fit bộ chuẩn hóa/điền khuyết trên tập train rồi mới transform tập val/test. Fit trên toàn bộ dữ liệu sẽ làm rò rỉ thông tin phân phối của tập test.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "DATA_CLEANING"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "EVAL_DATA_LEAKAGE"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_MULTIPLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "DATA_SPLITTING"
+          ],
+          [
+            "TOPIC",
+            "DATA_LEAKAGE"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-zscore-standardization",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_MULTIPLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Split into train/val/test before fitting any scaler or imputer.",
+              "vi": "Chia train/val/test trước khi fit bất kỳ bộ chuẩn hóa hay điền khuyết nào.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "Compute global mean and std on the entire dataset before splitting.",
+              "vi": "Tính trung bình và độ lệch chuẩn trên toàn bộ dữ liệu trước khi chia.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Use `.transform(X_test)` with the scaler fitted on `X_train`.",
+              "vi": "Dùng `.transform(X_test)` với bộ chuẩn hóa đã fit trên `X_train`.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "Remove duplicate rows across train and test sets.",
+              "vi": "Loại bỏ các bản ghi trùng lặp giữa tập train và tập test.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_ids": [
+          "a",
+          "c",
+          "d"
+        ]
+      },
+      "scoring": {
+        "response_type": "QUIZ_MULTIPLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-linear-regression-interpretation",
+      "content": {
+        "title": {
+          "en": "Interpreting Linear Regression Weights",
+          "vi": "Diễn giải trọng số trong Hồi quy tuyến tính",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Interpret the slope and intercept of a fitted linear regression model.",
+          "vi": "Diễn giải hệ số góc và hệ số chặn của mô hình hồi quy tuyến tính.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Interpret the meaning of a feature coefficient in a linear regression equation.",
+            "vi": "Diễn giải ý nghĩa hệ số của một đặc trưng trong phương trình hồi quy tuyến tính.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A house-price model predicts `price_k = 50 + 1.8 * area_m2 - 0.5 * age_years`. Holding `age_years` constant, what does the coefficient `1.8` mean?",
+              "vi": "Một mô hình dự đoán giá nhà có dạng `price_k = 50 + 1.8 * area_m2 - 0.5 * age_years`. Khi giữ nguyên `age_years`, hệ số `1.8` có ý nghĩa gì?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Increase `area_m2` by 1 unit while keeping `age_years` fixed and observe the change in `price_k`.",
+              "vi": "Tăng `area_m2` thêm 1 đơn vị trong khi giữ cố định `age_years` và xem `price_k` thay đổi thế nào.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "In linear regression, each coefficient represents the expected change in the target per 1-unit increase in that feature, holding other features constant.",
+              "vi": "Trong hồi quy tuyến tính, mỗi hệ số biểu thị mức thay đổi kỳ vọng của biến mục tiêu khi đặc trưng đó tăng 1 đơn vị và các đặc trưng khác giữ nguyên.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "INTRODUCTORY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "ML_REGRESSION"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "ML_LINEAR_REGRESSION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "RECOMMENDED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-vector-dot-product",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 8,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Each additional 1 m^2 increases predicted price by 1.8k.",
+              "vi": "Mỗi 1 m^2 tăng thêm làm giá dự đoán tăng 1.8k.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "A house with 0 m^2 costs 1.8k.",
+              "vi": "Một ngôi nhà 0 m^2 có giá 1.8k.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Area is 1.8 times more important than age.",
+              "vi": "Diện tích quan trọng gấp 1.8 lần tuổi nhà.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "The model R-squared is 1.8.",
+              "vi": "Hệ số R-squared của mô hình là 1.8.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "a"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-mse-mae-calculation",
+      "content": {
+        "title": {
+          "en": "Computing Mean Squared Error (MSE)",
+          "vi": "Tính sai số bình phương trung bình (MSE)",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Calculate Mean Squared Error for a small set of regression predictions.",
+          "vi": "Tính Mean Squared Error cho một tập nhỏ các dự đoán hồi quy.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Calculate MSE from ground-truth targets and model predictions.",
+            "vi": "Tính MSE từ giá trị thực tế và giá trị dự đoán của mô hình.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Given ground-truth values y = [3, 5, 2, 6] and predictions y_hat = [2, 5, 4, 5], compute the Mean Squared Error (MSE).",
+              "vi": "Cho giá trị thực tế y = [3, 5, 2, 6] và giá trị dự đoán y_hat = [2, 5, 4, 5]. Hãy tính Sai số bình phương trung bình (MSE).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Compute (y_i - y_hat_i)^2 for each of the 4 samples, then take their average.",
+              "vi": "Tính (y_i - y_hat_i)^2 cho từng mẫu trong 4 mẫu rồi lấy trung bình cộng.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Squared errors are (3-2)^2=1, (5-5)^2=0, (2-4)^2=4, (6-5)^2=1. Sum = 6; MSE = 6 / 4 = 1.5.",
+              "vi": "Các bình phương sai số lần lượt là 1, 0, 4, 1. Tổng = 6; MSE = 6 / 4 = 1.5.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "ML_REGRESSION"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "EVAL_METRICS"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "NUMERIC_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "METRIC_MSE"
+          ],
+          [
+            "TOPIC",
+            "METRIC_MAE"
+          ],
+          [
+            "TOPIC",
+            "ML_LINEAR_REGRESSION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-linear-regression-interpretation",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "NUMERIC_ANSWER",
+        "expected": "1.5",
+        "absolute_tolerance": "0.001",
+        "unit": null
+      },
+      "scoring": {
+        "response_type": "NUMERIC_ANSWER",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-regularization-overfitting",
+      "content": {
+        "title": {
+          "en": "L1 and L2 Regularization Effects",
+          "vi": "Tác dụng của chính quy hóa L1 và L2",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Compare how L1 (Lasso) and L2 (Ridge) penalties control model complexity.",
+          "vi": "So sánh cách phạt L1 (Lasso) và L2 (Ridge) kiểm soát độ phức tạp của mô hình.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Compare the effects of L1 and L2 regularization on model weights and overfitting.",
+            "vi": "So sánh tác động của chính quy hóa L1 và L2 lên trọng số và hiện tượng quá khớp.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Which of the following statements about L1 and L2 regularization in linear models are TRUE?",
+              "vi": "Những khẳng định nào sau đây về chính quy hóa L1 và L2 trong mô hình tuyến tính là ĐÚNG?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Consider which penalty produces exact zeros (sparsity) and what happens as lambda increases.",
+              "vi": "Xem xét loại phạt nào tạo ra các trọng số bằng 0 tuyệt đối (thưa) và điều gì xảy ra khi tăng lambda.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Both L1 and L2 penalize large weights to reduce overfitting. L1 promotes exact zero weights (feature selection), whereas L2 shrinks weights smoothly toward zero without forcing exact zeros.",
+              "vi": "Cả L1 và L2 đều phạt trọng số lớn để giảm quá khớp. L1 tạo trọng số bằng 0 (chọn lọc đặc trưng), còn L2 thu nhỏ trọng số mượt mà về gần 0.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "ML_REGRESSION"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_MULTIPLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "ML_REGULARIZATION"
+          ],
+          [
+            "TOPIC",
+            "ML_LINEAR_REGRESSION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-mse-mae-calculation",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_MULTIPLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Increasing regularization strength lambda reduces variance and can increase bias.",
+              "vi": "Tăng hệ số phạt lambda giúp giảm phương sai và có thể làm tăng độ chệch (bias).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "L1 regularization tends to drive some weights to exactly zero.",
+              "vi": "Chính quy hóa L1 có xu hướng đưa một số trọng số về đúng 0.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "L2 regularization guarantees all weights become exactly zero.",
+              "vi": "Chính quy hóa L2 đảm bảo mọi trọng số đều bằng đúng 0.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "Features should generally be scaled before applying L1/L2 penalties.",
+              "vi": "Nên chuẩn hóa đặc trưng trước khi áp dụng phạt L1/L2.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "scoring": {
+        "response_type": "QUIZ_MULTIPLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-logistic-regression-probability",
+      "content": {
+        "title": {
+          "en": "Logistic Regression Sigmoid Output",
+          "vi": "Đầu ra xác suất Sigmoid trong Hồi quy Logistic",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Understand how logistic regression maps linear logits into class probabilities.",
+          "vi": "Hiểu cách hồi quy logistic ánh xạ giá trị tuyến tính (logit) sang xác suất lớp.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Interpret the sigmoid output of a binary logistic regression model at logit z = 0.",
+            "vi": "Diễn giải đầu ra hàm sigmoid của mô hình hồi quy logistic nhị phân tại logit z = 0.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "In binary logistic regression, the predicted probability is p = 1 / (1 + e^(-z)) where z = w · x + b. If a sample lies exactly on the decision boundary (z = 0), what is p?",
+              "vi": "Trong hồi quy logistic nhị phân, xác suất dự đoán là p = 1 / (1 + e^(-z)) với z = w · x + b. Nếu một mẫu nằm đúng trên biên quyết định (z = 0), giá trị p bằng bao nhiêu?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Substitute z = 0 into e^(-z).",
+              "vi": "Thay z = 0 vào biểu thức e^(-z).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "When z = 0, e^0 = 1, so p = 1 / (1 + 1) = 0.5 — equal probability for both classes.",
+              "vi": "Khi z = 0, e^0 = 1 nên p = 1 / (1 + 1) = 0.5 — xác suất bằng nhau cho hai lớp.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "INTRODUCTORY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "ML_CLASSIFICATION"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "ML_LOGISTIC_REGRESSION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "RECOMMENDED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-linear-regression-interpretation",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 10,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "0.0",
+              "vi": "0.0",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "0.25",
+              "vi": "0.25",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "0.5",
+              "vi": "0.5",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "1.0",
+              "vi": "1.0",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "c"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-knn-distance-classification",
+      "content": {
+        "title": {
+          "en": "Euclidean Distance in k-Nearest Neighbours",
+          "vi": "Khoảng cách Euclid trong k láng giềng gần nhất",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Compute Euclidean distance to identify nearest neighbors for a query point.",
+          "vi": "Tính khoảng cách Euclid để xác định láng giềng gần nhất cho một điểm truy vấn.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Calculate the Euclidean distance between two 2D feature vectors in k-NN.",
+            "vi": "Tính khoảng cách Euclid giữa hai vectơ đặc trưng 2 chiều trong thuật toán k-NN.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A query point is q = (1, 2). A training point is p = (4, 6). What is the Euclidean distance between q and p?",
+              "vi": "Một điểm cần dự đoán là q = (1, 2) và một điểm huấn luyện là p = (4, 6). Khoảng cách Euclid giữa q và p bằng bao nhiêu?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Compute sqrt((4 - 1)^2 + (6 - 2)^2).",
+              "vi": "Tính căn bậc hai của (4 - 1)^2 + (6 - 2)^2.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "sqrt(3^2 + 4^2) = sqrt(9 + 16) = sqrt(25) = 5.0.",
+              "vi": "sqrt(3^2 + 4^2) = sqrt(9 + 16) = sqrt(25) = 5.0.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "ML_CLASSIFICATION"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "NUMERIC_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "ML_KNN"
+          ],
+          [
+            "TOPIC",
+            "DATA_NORMALIZATION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-logistic-regression-probability",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "NUMERIC_ANSWER",
+        "expected": "5",
+        "absolute_tolerance": "0.001",
+        "unit": null
+      },
+      "scoring": {
+        "response_type": "NUMERIC_ANSWER",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-diagnose-overfitting-decision-tree",
+      "content": {
+        "title": {
+          "en": "Diagnosing Overfitting in a Decision Tree",
+          "vi": "Chẩn đoán quá khớp ở Cây quyết định",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Analyze training vs. validation accuracy to diagnose overfitting and propose fixes.",
+          "vi": "Phân tích độ chính xác train/validation để chẩn đoán quá khớp và đề xuất cách khắc phục.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Diagnose overfitting in an unconstrained decision tree and justify two concrete remedies.",
+            "vi": "Chẩn đoán hiện tượng quá khớp ở cây quyết định không giới hạn và đề xuất hai biện pháp khắc phục.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "An unconstrained Decision Tree achieves 99.8% accuracy on the training set but only 68.0% on the validation set. (1) Name the phenomenon and explain why it occurs in unconstrained trees, and (2) state two hyperparameters or methods to mitigate it.",
+              "vi": "Một cây quyết định không giới hạn đạt độ chính xác 99.8% trên tập huấn luyện nhưng chỉ đạt 68.0% trên tập kiểm định. (1) Nêu tên hiện tượng và giải thích nguyên nhân ở cây không giới hạn, (2) Nêu hai siêu tham số hoặc phương pháp để giảm hiện tượng này.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Notice the large gap between training and validation performance when a tree grows arbitrarily deep.",
+              "vi": "Chú ý khoảng cách lớn giữa kết quả train và validation khi cây phát triển quá sâu.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "A 99.8% vs 68.0% gap indicates overfitting: the tree memorizes training noise in tiny leaves. Limiting `max_depth`, increasing `min_samples_leaf`, pruning, or using an ensemble like Random Forest reduces variance.",
+              "vi": "Chênh lệch 99.8% so với 68.0% là dấu hiệu quá khớp (overfitting): cây học thuộc nhiễu ở các lá quá nhỏ. Giới hạn `max_depth`, tăng `min_samples_leaf`, cắt tỉa cây hoặc dùng Random Forest giúp giảm phương sai.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "ML_CLASSIFICATION"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "EVAL_ERROR_ANALYSIS"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "SHORT_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "ML_DECISION_TREES"
+          ],
+          [
+            "TOPIC",
+            "EVAL_ERROR_ANALYSIS"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-knn-distance-classification",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 15,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "SHORT_ANSWER",
+        "reference_answer": {
+          "en": "This is overfitting: an unconstrained decision tree splits until leaves memorize training noise, harming generalization. Mitigate it by capping max_depth / increasing min_samples_leaf (or pruning / Random Forest).",
+          "vi": "Đây là hiện tượng quá khớp (overfitting): cây không giới hạn chia nhánh quá sâu và học thuộc nhiễu của tập huấn luyện. Có thể khắc phục bằng cách giới hạn max_depth, tăng min_samples_leaf, cắt tỉa cây hoặc dùng Random Forest.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "accepted_keywords": [
+          "overfitting",
+          "max_depth",
+          "min_samples_leaf",
+          "pruning"
+        ],
+        "rubric_guidance": "Award full credit if learner identifies overfitting/memorization and gives two valid tree-regularization or ensemble remedies."
+      },
+      "scoring": {
+        "response_type": "SHORT_ANSWER",
+        "pass_threshold": "0.7",
+        "components": [
+          {
+            "method": "RUBRIC_HUMAN",
+            "weight": "1.0",
+            "configuration": {
+              "criteria": [
+                {
+                  "id": "diagnosis",
+                  "title": {
+                    "en": "Diagnosis & Cause",
+                    "vi": "Chẩn đoán & Nguyên nhân",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Correctly identifies overfitting and explains memorization of training noise.",
+                    "vi": "Xác định đúng quá khớp và giải thích cây học thuộc nhiễu.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Names overfitting only",
+                        "vi": "Chỉ nêu tên quá khớp",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Identifies overfitting without explaining why deep trees cause it.",
+                        "vi": "Nêu đúng quá khớp nhưng chưa giải thích nguyên nhân.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Clearly diagnoses overfitting and explains leaf memorization / high variance.",
+                        "vi": "Chẩn đoán rõ quá khớp và giải thích việc học thuộc nhiễu ở các nhánh sâu.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                },
+                {
+                  "id": "remedies",
+                  "title": {
+                    "en": "Concrete Remedies",
+                    "vi": "Biện pháp khắc phục",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Provides two valid ways to control tree complexity.",
+                    "vi": "Nêu hai cách hợp lệ để kiểm soát độ phức tạp của cây.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "One valid remedy",
+                        "vi": "Một biện pháp đúng",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Provides one valid hyperparameter or ensemble remedy.",
+                        "vi": "Nêu được một siêu tham số hoặc phương pháp đúng.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Provides two valid remedies (e.g., max_depth, min_samples_leaf, pruning, Random Forest).",
+                        "vi": "Nêu đủ hai biện pháp đúng (ví dụ max_depth, min_samples_leaf, cắt tỉa, Random Forest).",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                }
+              ],
+              "reviewer_guidance": "Accept Vietnamese or English responses using equivalent technical terms.",
+              "exemplar": "Overfitting occurs because an unconstrained tree keeps splitting until leaves contain single/noisy samples. Setting max_depth=6 and min_samples_leaf=10 (or using Random Forest) prevents memorizing noise."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-confusion-matrix-cells",
+      "content": {
+        "title": {
+          "en": "Identifying Confusion Matrix Outcomes",
+          "vi": "Xác định các ô trong Ma trận nhầm lẫn",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Distinguish True Positive, False Positive, False Negative, and True Negative.",
+          "vi": "Phân biệt True Positive, False Positive, False Negative và True Negative.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Select the False Negative cell in a binary classification scenario.",
+            "vi": "Chọn ô False Negative trong một tình huống phân loại nhị phân.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A fraud detector predicts 'Fraud' (Positive) or 'Legitimate' (Negative). A genuinely fraudulent transaction is predicted as 'Legitimate'. Which confusion-matrix category is this?",
+              "vi": "Một bộ phát hiện gian lận dự đoán 'Gian lận' (Dương) hoặc 'Hợp lệ' (Âm). Một giao dịch thực sự là gian lận nhưng mô hình lại dự đoán là 'Hợp lệ'. Trường hợp này thuộc ô nào trong ma trận nhầm lẫn?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "The prediction was Negative ('Legitimate'), and that prediction was wrong (False).",
+              "vi": "Dự đoán là Âm ('Hợp lệ'), và dự đoán này bị sai (False).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Actual = Positive (Fraud), Predicted = Negative (Legitimate) -> False Negative (FN).",
+              "vi": "Thực tế = Dương (Gian lận), Dự đoán = Âm (Hợp lệ) -> False Negative (FN - Âm tính giả).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "INTRODUCTORY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "EVAL_METRICS"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "EVAL_CONFUSION_MATRIX"
+          ],
+          [
+            "TOPIC",
+            "METRIC_ACCURACY"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "RECOMMENDED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-logistic-regression-probability",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 8,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "True Positive (TP)",
+              "vi": "True Positive (TP)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "False Positive (FP)",
+              "vi": "False Positive (FP)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "False Negative (FN)",
+              "vi": "False Negative (FN)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "True Negative (TN)",
+              "vi": "True Negative (TN)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "c"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-precision-recall-f1-numeric",
+      "content": {
+        "title": {
+          "en": "Calculating F1-Score from a Confusion Matrix",
+          "vi": "Tính điểm F1 từ Ma trận nhầm lẫn",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Compute precision, recall, and F1-score from binary confusion-matrix counts.",
+          "vi": "Tính precision, recall và điểm F1 từ các số đếm của ma trận nhầm lẫn.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Calculate the F1-score from given TP, FP, and FN counts.",
+            "vi": "Tính toán điểm F1 từ số lượng TP, FP và FN cho trước.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A binary classifier produces TP = 30, FP = 10, FN = 20, TN = 140. Compute the F1-score (rounded to 3 decimal places).",
+              "vi": "Một bộ phân loại nhị phân cho kết quả TP = 30, FP = 10, FN = 20, TN = 140. Hãy tính điểm F1 (làm tròn đến 3 chữ số thập phân).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Precision = 30 / (30 + 10) = 0.75 and Recall = 30 / (30 + 20) = 0.60.",
+              "vi": "Precision = 30 / (30 + 10) = 0.75 và Recall = 30 / (30 + 20) = 0.60.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "F1 = 2 * Precision * Recall / (Precision + Recall).",
+              "vi": "F1 = 2 * Precision * Recall / (Precision + Recall).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": 2
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Precision = 0.75, Recall = 0.60. F1 = 2 * 0.75 * 0.60 / (0.75 + 0.60) = 0.90 / 1.35 = 0.6667, which rounds to 0.667.",
+              "vi": "Precision = 0.75, Recall = 0.60. F1 = 2 * 0.75 * 0.60 / (0.75 + 0.60) = 0.90 / 1.35 ≈ 0.667.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 4,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "EVAL_METRICS"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "NUMERIC_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "METRIC_PRECISION"
+          ],
+          [
+            "TOPIC",
+            "METRIC_RECALL"
+          ],
+          [
+            "TOPIC",
+            "METRIC_F1"
+          ],
+          [
+            "TOPIC",
+            "EVAL_CONFUSION_MATRIX"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-confusion-matrix-cells",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "NUMERIC_ANSWER",
+        "expected": "0.667",
+        "absolute_tolerance": "0.002",
+        "unit": null
+      },
+      "scoring": {
+        "response_type": "NUMERIC_ANSWER",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-implement-precision-recall-f1",
+      "content": {
+        "title": {
+          "en": "Implement Precision, Recall, and F1 in Python",
+          "vi": "Cài đặt hàm tính Precision, Recall và F1 bằng Python",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Write a Python function returning precision, recall, and F1 with zero-division safety.",
+          "vi": "Viết hàm Python trả về precision, recall và F1 có xử lý chia cho 0.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Implement a Python function computing precision, recall, and F1-score from confusion-matrix counts.",
+            "vi": "Cài đặt hàm Python tính precision, recall và F1-score từ các số đếm ma trận nhầm lẫn.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Implement `classification_metrics(tp: int, fp: int, fn: int) -> tuple[float, float, float]` returning `(precision, recall, f1)`. If a denominator is zero (e.g., `tp + fp == 0`), return `0.0` for that metric.",
+              "vi": "Viết hàm `classification_metrics(tp: int, fp: int, fn: int) -> tuple[float, float, float]` trả về `(precision, recall, f1)`. Nếu mẫu số bằng 0 (ví dụ `tp + fp == 0`), trả về `0.0` cho độ đo đó.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Compute precision and recall first with explicit `if denom == 0` guards, then compute F1 only when `precision + recall > 0`.",
+              "vi": "Tính precision và recall trước với điều kiện kiểm tra mẫu số khác 0, sau đó mới tính F1 khi `precision + recall > 0`.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Guarding each denominator avoids ZeroDivisionError when a model predicts no positives or when there are no actual positives.",
+              "vi": "Kiểm tra từng mẫu số giúp tránh lỗi ZeroDivisionError khi mô hình không dự đoán mẫu dương nào.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "EVAL_METRICS"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "PROG_PYTHON"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "CODE_FUNCTION"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "EVAL_CONFUSION_MATRIX"
+          ],
+          [
+            "TOPIC",
+            "METRIC_PRECISION"
+          ],
+          [
+            "TOPIC",
+            "METRIC_RECALL"
+          ],
+          [
+            "TOPIC",
+            "METRIC_F1"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-precision-recall-f1-numeric",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 20,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "BROWSER"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 1,
+          "ram_mb": 256,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 64,
+          "runtime_seconds": 5,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "CODE_FUNCTION",
+        "language": "PYTHON",
+        "signature": "def classification_metrics(tp: int, fp: int, fn: int) -> tuple[float, float, float]:",
+        "starter_code": "def classification_metrics(tp: int, fp: int, fn: int) -> tuple[float, float, float]:\n    # TODO: return (precision, recall, f1)\n    pass\n",
+        "public_tests": [
+          {
+            "id": "pub-1",
+            "invocation": "classification_metrics(30, 10, 20)",
+            "expected": "(0.75, 0.6, 0.6666666666666666)"
+          },
+          {
+            "id": "pub-2",
+            "invocation": "classification_metrics(0, 0, 5)",
+            "expected": "(0.0, 0.0, 0.0)"
+          }
+        ],
+        "hidden_tests": [
+          {
+            "id": "hid-1",
+            "invocation": "classification_metrics(10, 0, 0)",
+            "expected": "(1.0, 1.0, 1.0)"
+          },
+          {
+            "id": "hid-2",
+            "invocation": "classification_metrics(0, 4, 0)",
+            "expected": "(0.0, 0.0, 0.0)"
+          }
+        ],
+        "rubric_guidance": "Check precision, recall, F1 formulas and zero-denominator guards."
+      },
+      "scoring": {
+        "response_type": "CODE_FUNCTION",
+        "pass_threshold": "0.7",
+        "components": [
+          {
+            "method": "RUBRIC_HUMAN",
+            "weight": "1.0",
+            "configuration": {
+              "criteria": [
+                {
+                  "id": "metric_formulas",
+                  "title": {
+                    "en": "Metric Formulas",
+                    "vi": "Công thức độ đo",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Precision, recall, and F1 formulas are mathematically correct.",
+                    "vi": "Công thức precision, recall và F1 chính xác.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Minor formula error",
+                        "vi": "Sai sót nhỏ công thức",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Two of the three metrics are correct.",
+                        "vi": "Đúng 2 trên 3 độ đo.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "All three metrics match standard definitions.",
+                        "vi": "Cả ba độ đo đều đúng chuẩn.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                },
+                {
+                  "id": "zero_guards",
+                  "title": {
+                    "en": "Zero-Division Safety",
+                    "vi": "An toàn chia cho 0",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Guards tp+fp==0, tp+fn==0, and precision+recall==0.",
+                    "vi": "Kiểm tra tp+fp==0, tp+fn==0 và precision+recall==0.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Partial guards",
+                        "vi": "Kiểm tra thiếu",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Guards some denominators but misses F1 or recall zero case.",
+                        "vi": "Thiếu kiểm tra một trường hợp mẫu số bằng 0.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "All zero-denominator cases safely return 0.0.",
+                        "vi": "Mọi trường hợp mẫu số 0 đều trả về 0.0 an toàn.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                }
+              ],
+              "reviewer_guidance": "Verify zero-denominator handling for (0, 0, 5) and (0, 4, 0).",
+              "exemplar": "def classification_metrics(tp: int, fp: int, fn: int) -> tuple[float, float, float]:\n    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0\n    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0\n    f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0\n    return (precision, recall, f1)\n"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-stratified-cross-validation",
+      "content": {
+        "title": {
+          "en": "Stratified K-Fold for Imbalanced Classification",
+          "vi": "Kiểm định chéo phân tầng cho bài toán mất cân bằng",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Choose the right cross-validation strategy when positive examples are rare.",
+          "vi": "Chọn chiến lược kiểm định chéo phù hợp khi lớp dương rất hiếm.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Select stratified cross-validation to preserve class proportions across imbalanced folds.",
+            "vi": "Lựa chọn kiểm định chéo phân tầng để giữ nguyên tỷ lệ lớp trên các fold mất cân bằng.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "You have a binary classification dataset of 1,000 rows where only 2% are Positive. Why should you prefer Stratified K-Fold over standard random K-Fold?",
+              "vi": "Bạn có tập dữ liệu phân loại nhị phân gồm 1.000 dòng nhưng chỉ 2% là lớp Dương. Vì sao nên ưu tiên Stratified K-Fold thay vì K-Fold ngẫu nhiên thông thường?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "With only 20 positive rows total, a purely random 5-fold split could leave a fold with almost no positives.",
+              "vi": "Với tổng cộng chỉ 20 mẫu dương, chia ngẫu nhiên 5 fold có thể khiến một fold có rất ít hoặc không có mẫu dương nào.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Stratified K-Fold preserves the ~2% positive class ratio in every fold, stabilizing validation metric estimates.",
+              "vi": "Stratified K-Fold giữ nguyên tỷ lệ ~2% lớp dương trong mỗi fold, giúp ước lượng độ đo kiểm định ổn định hơn.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "EVAL_VALIDATION"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "EVAL_STRATIFIED_VALIDATION"
+          ],
+          [
+            "TOPIC",
+            "EVAL_CROSS_VALIDATION"
+          ],
+          [
+            "TOPIC",
+            "DATA_CLASS_IMBALANCE"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-train-val-test-split-leakage",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 10,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "It preserves the class ratio in every fold.",
+              "vi": "Nó giữ nguyên tỷ lệ các lớp trong mỗi fold.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "It trains models faster by skipping minority samples.",
+              "vi": "Nó huấn luyện nhanh hơn bằng cách bỏ bớt mẫu thiểu số.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "It duplicates minority samples into every fold.",
+              "vi": "Nó nhân bản mẫu thiểu số vào mọi fold.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "It eliminates the need for a held-out test set.",
+              "vi": "Nó giúp không cần tập kiểm thử riêng nữa.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "a"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-detect-preprocessing-leakage",
+      "content": {
+        "title": {
+          "en": "Detecting Cross-Validation Leakage",
+          "vi": "Phát hiện rò rỉ dữ liệu trong Kiểm định chéo",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Spot which cross-validation pipelines suffer from feature-selection or scaling leakage.",
+          "vi": "Nhận diện các pipeline kiểm định chéo bị rò rỉ dữ liệu từ bước chọn đặc trưng hoặc chuẩn hóa.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Diagnose data leakage bugs inside cross-validation loops.",
+            "vi": "Chẩn đoán lỗi rò rỉ dữ liệu bên trong vòng lặp kiểm định chéo.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Which of the following cross-validation workflows suffer from DATA LEAKAGE?",
+              "vi": "Những quy trình kiểm định chéo nào sau đây bị RÒ RỈ DỮ LIỆU?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Check whether any step touches validation-fold labels or features before the fold loop.",
+              "vi": "Kiểm tra xem có bước nào chạm vào nhãn hoặc đặc trưng của fold kiểm định trước vòng lặp hay không.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Selecting top features or fitting SMOTE/scalers on the full dataset before K-Fold leaks validation-fold information into training. Putting all steps inside a Pipeline evaluated per fold prevents leakage.",
+              "vi": "Chọn đặc trưng, chạy SMOTE hoặc chuẩn hóa trên toàn bộ dữ liệu trước khi chia K-Fold đều làm rò rỉ thông tin từ fold kiểm định. Đưa toàn bộ vào Pipeline chạy riêng từng fold mới đúng.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "EVAL_VALIDATION"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "EVAL_DATA_LEAKAGE"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_MULTIPLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "DATA_LEAKAGE"
+          ],
+          [
+            "TOPIC",
+            "EVAL_CROSS_VALIDATION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-stratified-cross-validation",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_MULTIPLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Running feature selection using all 1,000 samples before 5-fold CV.",
+              "vi": "Chạy chọn lọc đặc trưng trên toàn bộ 1.000 mẫu trước khi chia 5-fold CV.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "Wrapping StandardScaler and LogisticRegression inside an sklearn Pipeline passed to cross_val_score.",
+              "vi": "Đặt StandardScaler và LogisticRegression trong sklearn Pipeline rồi truyền vào cross_val_score.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Applying SMOTE oversampling to the entire dataset before 5-fold CV.",
+              "vi": "Áp dụng tăng mẫu SMOTE cho toàn bộ tập dữ liệu trước khi chia 5-fold CV.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "Computing target-encoding means on the full dataset before splitting folds.",
+              "vi": "Tính trung bình target-encoding trên toàn bộ tập dữ liệu trước khi chia fold.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_ids": [
+          "a",
+          "c",
+          "d"
+        ]
+      },
+      "scoring": {
+        "response_type": "QUIZ_MULTIPLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-design-grouped-validation-split",
+      "content": {
+        "title": {
+          "en": "Designing Leakage-Free Grouped & Temporal Splits",
+          "vi": "Thiết kế chia tập theo nhóm và thời gian chống rò rỉ",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Design a validation strategy for longitudinal patient records across hospitals.",
+          "vi": "Thiết kế chiến lược kiểm định cho dữ liệu bệnh nhân theo thời gian qua nhiều lần khám.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Design a validation strategy that prevents patient and temporal data leakage.",
+            "vi": "Thiết kế chiến lược kiểm định ngăn chặn rò rỉ dữ liệu theo bệnh nhân và theo thời gian.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "You are predicting 30-day hospital readmission from electronic health records. Each patient has multiple visits over 2022–2025. Explain why random row-wise K-Fold fails here, and design a leakage-free validation strategy.",
+              "vi": "Bạn đang xây dựng mô hình dự đoán tái nhập viện trong 30 ngày từ hồ sơ bệnh án. Mỗi bệnh nhân có nhiều lần khám trong giai đoạn 2022–2025. Hãy giải thích vì sao chia K-Fold ngẫu nhiên theo từng dòng bị sai và thiết kế chiến lược kiểm định không rò rỉ.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Consider both repeated visits from the same patient (group leakage) and future visits predicting past visits (temporal leakage).",
+              "vi": "Xem xét cả hai yếu tố: nhiều lần khám của cùng một bệnh nhân (rò rỉ nhóm) và dùng tương lai dự đoán quá khứ (rò rỉ thời gian).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Random splitting puts the same patient's visits in both train and validation (patient/group leakage) and lets 2025 records inform 2022 predictions (temporal leakage). Use GroupKFold by patient_id combined with a chronological train/test cutoff.",
+              "vi": "Chia ngẫu nhiên khiến các lần khám của cùng một bệnh nhân nằm ở cả train và validation (rò rỉ nhóm) và dùng dữ liệu tương lai dự đoán quá khứ (rò rỉ thời gian). Cần dùng GroupKFold theo patient_id kết hợp mốc thời gian (temporal split).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "HARD"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "EVAL_VALIDATION"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "EVAL_DATA_LEAKAGE"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "SHORT_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "EVAL_GROUPED_VALIDATION"
+          ],
+          [
+            "TOPIC",
+            "EVAL_TIME_SERIES_VALIDATION"
+          ],
+          [
+            "TOPIC",
+            "DATA_LEAKAGE"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-detect-preprocessing-leakage",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ],
+          [
+            "DATA_MODALITY",
+            "TIME_SERIES"
+          ]
+        ],
+        "expected_minutes": 18,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "SHORT_ANSWER",
+        "reference_answer": {
+          "en": "Random K-Fold leaks patient identity across visits and leaks future time periods into the past. Group all visits by patient_id (GroupKFold) and enforce a forward chronological split (train on earlier years, evaluate on later years).",
+          "vi": "K-Fold ngẫu nhiên làm rò rỉ đặc trưng riêng của từng bệnh nhân giữa train/val và rò rỉ thông tin tương lai về quá khứ. Cần gom nhóm theo patient_id (GroupKFold) và chia theo thứ tự thời gian (train ở năm trước, kiểm định ở năm sau).",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "accepted_keywords": [
+          "GroupKFold",
+          "patient_id",
+          "temporal",
+          "chronological"
+        ],
+        "rubric_guidance": "Full credit requires identifying BOTH patient/group leakage and temporal leakage, and proposing group-aware + time-aware splitting."
+      },
+      "scoring": {
+        "response_type": "SHORT_ANSWER",
+        "pass_threshold": "0.7",
+        "components": [
+          {
+            "method": "RUBRIC_HUMAN",
+            "weight": "1.0",
+            "configuration": {
+              "criteria": [
+                {
+                  "id": "leakage_diagnosis",
+                  "title": {
+                    "en": "Group & Temporal Leakage",
+                    "vi": "Phân tích rò rỉ nhóm & thời gian",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Identifies both same-patient leakage and future-to-past temporal leakage.",
+                    "vi": "Chỉ ra được cả rò rỉ cùng bệnh nhân và rò rỉ thời gian.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Identifies one leakage source",
+                        "vi": "Chỉ ra 1 nguồn rò rỉ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Identifies either patient grouping or temporal ordering, but not both.",
+                        "vi": "Chỉ nêu rò rỉ theo bệnh nhân hoặc theo thời gian.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Clearly explains both patient/group leakage and temporal leakage.",
+                        "vi": "Giải thích rõ cả rò rỉ theo bệnh nhân và rò rỉ theo thời gian.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                },
+                {
+                  "id": "split_design",
+                  "title": {
+                    "en": "Validation Design",
+                    "vi": "Thiết kế chiến lược chia tập",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Proposes GroupKFold by patient_id and chronological time-based split.",
+                    "vi": "Đề xuất GroupKFold theo patient_id và chia theo mốc thời gian.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Partial split design",
+                        "vi": "Thiết kế chưa đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Proposes GroupKFold or time split alone.",
+                        "vi": "Chỉ đề xuất GroupKFold hoặc chỉ chia theo thời gian.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Combines patient-grouped splitting with forward chronological evaluation.",
+                        "vi": "Kết hợp chia theo nhóm bệnh nhân và đánh giá tiến theo thời gian.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                }
+              ],
+              "reviewer_guidance": "Check that both patient grouping and chronological ordering are addressed.",
+              "exemplar": "Random K-Fold fails due to patient leakage (same patient in train and val) and temporal leakage (future visits predicting past). Use GroupKFold grouped by patient_id and hold out the latest year (e.g., 2025) as a chronological test set."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-perceptron-weighted-sum",
+      "content": {
+        "title": {
+          "en": "Single Perceptron Forward Pass",
+          "vi": "Lan truyền xuôi của một Perceptron đơn",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Compute the output of a single perceptron with a step activation function.",
+          "vi": "Tính đầu ra của một perceptron đơn sử dụng hàm kích hoạt bước nhảy.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Calculate the binary output of a perceptron given inputs, weights, bias, and threshold.",
+            "vi": "Tính đầu ra nhị phân của một perceptron từ đầu vào, trọng số, độ lệch và ngưỡng.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A perceptron has weights w = [0.6, -0.4], bias b = 0.1, and step activation `1 if z >= 0 else 0`. Given input x = [1.0, 2.0], what is the perceptron's output?",
+              "vi": "Một perceptron có trọng số w = [0.6, -0.4], độ lệch b = 0.1 và hàm kích hoạt bước nhảy `1 nếu z >= 0 ngược lại 0`. Với đầu vào x = [1.0, 2.0], đầu ra của perceptron là bao nhiêu?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Compute z = 0.6*(1.0) + (-0.4)*(2.0) + 0.1, then check whether z >= 0.",
+              "vi": "Tính z = 0.6*(1.0) + (-0.4)*(2.0) + 0.1 rồi kiểm tra xem z >= 0 hay không.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "z = 0.6 - 0.8 + 0.1 = -0.1 < 0, so the step activation outputs 0.",
+              "vi": "z = 0.6 - 0.8 + 0.1 = -0.1 < 0, nên hàm kích hoạt bước nhảy trả về 0.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "INTRODUCTORY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "DL_NEURAL_NETWORKS"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "DL_PERCEPTRONS"
+          ],
+          [
+            "TOPIC",
+            "DL_ACTIVATIONS"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "RECOMMENDED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-vector-dot-product",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 8,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "0 (since z = -0.1 < 0)",
+              "vi": "0 (vì z = -0.1 < 0)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "1 (since z = +0.1 >= 0)",
+              "vi": "1 (vì z = +0.1 >= 0)",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "-0.1",
+              "vi": "-0.1",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "0.5",
+              "vi": "0.5",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "a"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-activation-functions-properties",
+      "content": {
+        "title": {
+          "en": "Why Neural Networks Need Non-Linear Activations",
+          "vi": "Vì sao mạng nơ-ron cần hàm kích hoạt phi tuyến",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Identify true properties of ReLU, Sigmoid, and non-linear activations in MLPs.",
+          "vi": "Nhận diện các tính chất đúng của ReLU, Sigmoid và hàm kích hoạt phi tuyến trong MLP.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Select accurate statements about non-linear activation functions in multilayer networks.",
+            "vi": "Chọn các khẳng định chính xác về hàm kích hoạt phi tuyến trong mạng nhiều lớp.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Which of the following statements about activation functions in Multilayer Perceptrons (MLPs) are TRUE?",
+              "vi": "Những khẳng định nào sau đây về hàm kích hoạt trong mạng nơ-ron nhiều lớp (MLP) là ĐÚNG?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Remember what happens when you compose two linear matrix multiplications without a non-linearity.",
+              "vi": "Nhớ lại điều gì xảy ra khi ghép liên tiếp hai phép nhân ma trận tuyến tính mà không có hàm phi tuyến.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Without non-linear activations, stacked linear layers collapse into a single linear transformation. ReLU(z) = max(0, z) mitigates vanishing gradients for z > 0, while Sigmoid outputs (0, 1).",
+              "vi": "Không có hàm kích hoạt phi tuyến, nhiều tầng tuyến tính chồng lên nhau vẫn chỉ tương đương một phép biến đổi tuyến tính duy nhất. ReLU(z) = max(0, z) giảm hiện tượng triệt tiêu đạo hàm với z > 0, còn Sigmoid cho đầu ra trong khoảng (0, 1).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "DL_NEURAL_NETWORKS"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_MULTIPLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "DL_ACTIVATIONS"
+          ],
+          [
+            "TOPIC",
+            "DL_MLP"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-perceptron-weighted-sum",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 10,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_MULTIPLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Stacking linear layers without non-linearities collapses to a single linear function.",
+              "vi": "Chồng nhiều tầng tuyến tính không có hàm phi tuyến chỉ tương đương một hàm tuyến tính.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "ReLU(z) = max(0, z) has gradient 1 for all z > 0.",
+              "vi": "ReLU(z) = max(0, z) có đạo hàm bằng 1 với mọi z > 0.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Sigmoid outputs values strictly between 0 and 1.",
+              "vi": "Hàm Sigmoid cho đầu ra nằm hoàn toàn trong khoảng (0, 1).",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "ReLU outputs negative values when z < 0.",
+              "vi": "ReLU trả về giá trị âm khi z < 0.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "scoring": {
+        "response_type": "QUIZ_MULTIPLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-implement-relu-and-sigmoid",
+      "content": {
+        "title": {
+          "en": "Implement ReLU and Numerically Stable Sigmoid",
+          "vi": "Cài đặt ReLU và hàm Sigmoid ổn định số",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Implement ReLU and a numerically stable Sigmoid function in Python.",
+          "vi": "Cài đặt hàm ReLU và hàm Sigmoid ổn định số học bằng Python.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Implement ReLU and overflow-safe Sigmoid activation functions in Python.",
+            "vi": "Cài đặt hàm kích hoạt ReLU và Sigmoid tránh tràn số bằng Python.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "Implement `relu_and_sigmoid(z: float) -> tuple[float, float]` returning `(relu(z), sigmoid(z))`. Ensure `sigmoid(z)` does not raise `OverflowError` for large negative inputs like `z = -1000.0`.",
+              "vi": "Viết hàm `relu_and_sigmoid(z: float) -> tuple[float, float]` trả về `(relu(z), sigmoid(z))`. Đảm bảo `sigmoid(z)` không bị lỗi `OverflowError` với đầu vào âm rất lớn như `z = -1000.0`.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "For `z >= 0`, use `1 / (1 + math.exp(-z))`. For `z < 0`, use `math.exp(z) / (1 + math.exp(z))`.",
+              "vi": "Với `z >= 0`, dùng `1 / (1 + math.exp(-z))`. Với `z < 0`, dùng `math.exp(z) / (1 + math.exp(z))`.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Branching on the sign of `z` keeps the exponent argument non-positive, preventing `math.exp` overflow for extreme inputs.",
+              "vi": "Rẽ nhánh theo dấu của `z` giúp số mũ của `math.exp` luôn không dương, tránh tràn số với đầu vào cực trị.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "MEDIUM"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "DL_NEURAL_NETWORKS"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "PROG_PYTHON"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "CODE_FUNCTION"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "DL_ACTIVATIONS"
+          ],
+          [
+            "TOPIC",
+            "PYTHON_FUNCTIONS"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-activation-functions-properties",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "NONE"
+          ]
+        ],
+        "expected_minutes": 20,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "BROWSER"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 1,
+          "ram_mb": 256,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 64,
+          "runtime_seconds": 5,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "CODE_FUNCTION",
+        "language": "PYTHON",
+        "signature": "def relu_and_sigmoid(z: float) -> tuple[float, float]:",
+        "starter_code": "import math\n\ndef relu_and_sigmoid(z: float) -> tuple[float, float]:\n    # TODO: return (relu(z), stable_sigmoid(z))\n    pass\n",
+        "public_tests": [
+          {
+            "id": "pub-1",
+            "invocation": "relu_and_sigmoid(0.0)",
+            "expected": "(0.0, 0.5)"
+          },
+          {
+            "id": "pub-2",
+            "invocation": "relu_and_sigmoid(2.0)",
+            "expected": "(2.0, 0.8807970779778823)"
+          }
+        ],
+        "hidden_tests": [
+          {
+            "id": "hid-1",
+            "invocation": "relu_and_sigmoid(-1000.0)",
+            "expected": "(0.0, 0.0)"
+          },
+          {
+            "id": "hid-2",
+            "invocation": "relu_and_sigmoid(1000.0)",
+            "expected": "(1000.0, 1.0)"
+          }
+        ],
+        "rubric_guidance": "Verify ReLU formula and overflow-safe sigmoid branching for z >= 0 vs z < 0."
+      },
+      "scoring": {
+        "response_type": "CODE_FUNCTION",
+        "pass_threshold": "0.7",
+        "components": [
+          {
+            "method": "RUBRIC_HUMAN",
+            "weight": "1.0",
+            "configuration": {
+              "criteria": [
+                {
+                  "id": "relu_sigmoid_values",
+                  "title": {
+                    "en": "Correct Activation Values",
+                    "vi": "Giá trị kích hoạt đúng",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Computes ReLU(z) and Sigmoid(z) accurately for normal inputs.",
+                    "vi": "Tính ReLU(z) và Sigmoid(z) chính xác cho đầu vào thông thường.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "One activation incorrect",
+                        "vi": "Sai một hàm",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "ReLU or Sigmoid is correct, but the other has a bug.",
+                        "vi": "Đúng một trong hai hàm ReLU hoặc Sigmoid.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Both ReLU and Sigmoid return exact expected values.",
+                        "vi": "Cả ReLU và Sigmoid đều trả về giá trị chính xác.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                },
+                {
+                  "id": "numerical_stability",
+                  "title": {
+                    "en": "Numerical Stability",
+                    "vi": "Ổn định số học",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Handles z = -1000.0 and z = 1000.0 without OverflowError.",
+                    "vi": "Xử lý z = -1000.0 và z = 1000.0 không bị lỗi OverflowError.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Handles only positive overflow",
+                        "vi": "Chỉ tránh tràn một chiều",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Avoids overflow in one direction only.",
+                        "vi": "Chỉ xử lý ổn định cho một phía dấu.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Overflow-safe for both extreme positive and extreme negative z.",
+                        "vi": "Ổn định số học cho cả z rất dương và z rất âm.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                }
+              ],
+              "reviewer_guidance": "Test z = -1000.0 mentally or via sign-branching check.",
+              "exemplar": "import math\n\ndef relu_and_sigmoid(z: float) -> tuple[float, float]:\n    relu_val = float(z if z > 0 else 0.0)\n    if z >= 0:\n        sig_val = 1.0 / (1.0 + math.exp(-z))\n    else:\n        ez = math.exp(z)\n        sig_val = ez / (1.0 + ez)\n    return (relu_val, sig_val)\n"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-dataset-bias-sources",
+      "content": {
+        "title": {
+          "en": "Recognizing Sampling and Selection Bias",
+          "vi": "Nhận diện thiên lệch chọn mẫu trong tập dữ liệu",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Identify the primary source of dataset bias in an unrepresentative training sample.",
+          "vi": "Xác định nguồn gốc thiên lệch chính khi tập dữ liệu huấn luyện không đại diện.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Diagnose sampling bias in a real-world AI dataset collection scenario.",
+            "vi": "Chẩn đoán thiên lệch chọn mẫu trong một tình huống thu thập dữ liệu AI thực tế.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A voice-assistant team collects 95% of its training audio from urban adults aged 20–35, then deploys the model nationwide to schools and senior centers where accuracy drops sharply. What is the primary cause?",
+              "vi": "Một nhóm phát triển trợ lý giọng nói thu thập 95% dữ liệu âm thanh từ người trưởng thành ở đô thị độ tuổi 20–35, sau đó triển khai toàn quốc tới trường học và viện dưỡng lão khiến độ chính xác giảm mạnh. Nguyên nhân chính là gì?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Compare the population sampled during collection with the population served in deployment.",
+              "vi": "So sánh nhóm đối tượng được lấy mẫu khi thu thập dữ liệu với nhóm đối tượng sử dụng thực tế.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Training data under-represented children and older adults (selection/sampling bias), leading to degraded accuracy on those demographic groups.",
+              "vi": "Dữ liệu huấn luyện thiếu đại diện cho trẻ em và người cao tuổi (thiên lệch chọn mẫu), dẫn tới giảm độ chính xác trên các nhóm này.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "RAI_FAIRNESS_BIAS"
+        ],
+        "secondary_competencies": [],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "RAI_BIAS"
+          ],
+          [
+            "TOPIC",
+            "RAI_DATASET_DOCUMENTATION"
+          ]
+        ],
+        "prerequisites": [],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "AUDIO"
+          ]
+        ],
+        "expected_minutes": 10,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Sampling / selection bias in training data",
+              "vi": "Thiên lệch chọn mẫu trong dữ liệu huấn luyện",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "Using too many evaluation metrics",
+              "vi": "Dùng quá nhiều độ đo đánh giá",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Not shuffling mini-batches during training",
+              "vi": "Không xáo trộn mini-batch khi huấn luyện",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "Using ReLU instead of Sigmoid",
+              "vi": "Dùng ReLU thay vì Sigmoid",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "a"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-fairness-error-disparity",
+      "content": {
+        "title": {
+          "en": "Evaluating False-Positive Disparity Across Groups",
+          "vi": "Đánh giá chênh lệch dương tính giả giữa các nhóm",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Compare subgroup false-positive rates to detect fairness disparities.",
+          "vi": "So sánh tỷ lệ dương tính giả theo nhóm để phát hiện bất bình đẳng của mô hình.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Evaluate subgroup confusion matrices to identify disparate false-positive error rates.",
+            "vi": "Đánh giá ma trận nhầm lẫn theo nhóm con để phát hiện sự chênh lệch tỷ lệ dương tính giả.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A loan-screening model has 85% overall accuracy. However, for Group A: FP = 5, TN = 95; for Group B: FP = 30, TN = 70. What does this reveal?",
+              "vi": "Một mô hình sàng lọc vay vốn đạt độ chính xác chung 85%. Tuy nhiên, ở Nhóm A: FP = 5, TN = 95; ở Nhóm B: FP = 30, TN = 70. Điều này cho thấy điều gì?",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Compute FPR = FP / (FP + TN) separately for Group A and Group B.",
+              "vi": "Tính riêng FPR = FP / (FP + TN) cho Nhóm A và Nhóm B.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Group A has FPR = 5/100 = 5%, whereas Group B has FPR = 30/100 = 30% (6x higher). Aggregate accuracy hides this subgroup disparity.",
+              "vi": "Nhóm A có FPR = 5%, trong khi Nhóm B có FPR = 30% (cao gấp 6 lần). Độ chính xác tổng thể đã che khuất sự bất bình đẳng này.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "EASY"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "RAI_FAIRNESS_BIAS"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "EVAL_METRICS"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "QUIZ_SINGLE"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "RAI_FAIRNESS"
+          ],
+          [
+            "TOPIC",
+            "EVAL_CONFUSION_MATRIX"
+          ],
+          [
+            "TOPIC",
+            "EVAL_THRESHOLD_SELECTION"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-dataset-bias-sources",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ]
+        ],
+        "expected_minutes": 12,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "QUIZ_SINGLE",
+        "choices": [
+          {
+            "id": "a",
+            "content": {
+              "en": "Group B faces a 6x higher false-positive rate (30% vs 5%) hidden by overall accuracy.",
+              "vi": "Nhóm B chịu tỷ lệ dương tính giả cao gấp 6 lần (30% so với 5%) bị che khuất bởi độ chính xác chung.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "b",
+            "content": {
+              "en": "The model is fair because overall accuracy is 85%.",
+              "vi": "Mô hình công bằng vì độ chính xác chung đạt 85%.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "c",
+            "content": {
+              "en": "Group A has more false positives than Group B.",
+              "vi": "Nhóm A có nhiều dương tính giả hơn Nhóm B.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          },
+          {
+            "id": "d",
+            "content": {
+              "en": "False positives do not affect fairness.",
+              "vi": "Dương tính giả không ảnh hưởng đến tính công bằng.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            }
+          }
+        ],
+        "correct_choice_id": "a"
+      },
+      "scoring": {
+        "response_type": "QUIZ_SINGLE",
+        "pass_threshold": "1.0",
+        "components": [
+          {
+            "method": "EXACT_MATCH",
+            "weight": "1.0",
+            "configuration": null
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ai-foundations-audit-biased-hiring-model",
+      "content": {
+        "title": {
+          "en": "Auditing a Hiring Model for Proxy Bias",
+          "vi": "Kiểm toán mô hình tuyển dụng về thiên lệch qua biến đại diện",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "summary": {
+          "en": "Analyze why dropping protected attributes alone does not guarantee fairness and propose mitigations.",
+          "vi": "Phân tích vì sao chỉ xóa thuộc tính nhạy cảm chưa đủ đảm bảo công bằng và đề xuất giải pháp.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "objectives": [
+          {
+            "en": "Explain proxy bias in automated screening and justify two audit and mitigation actions.",
+            "vi": "Giải thích hiện tượng thiên lệch qua biến đại diện (proxy bias) và đề xuất hai hành động kiểm toán, giảm thiểu.",
+            "en_state": "COMPLETE",
+            "vi_state": "COMPLETE"
+          }
+        ],
+        "blocks": [
+          {
+            "kind": "STATEMENT",
+            "content": {
+              "en": "A company removes `gender` and `ethnicity` from resume data before training a hiring classifier, yet the model still rejects qualified candidates from one demographic group at twice the rate. Explain why removing those columns failed, and propose two concrete audit or mitigation steps.",
+              "vi": "Một công ty xóa cột `giới tính` và `dân tộc` trước khi huấn luyện mô hình sàng lọc hồ sơ, nhưng mô hình vẫn từ chối ứng viên đạt chuẩn ở một nhóm nhân khẩu học với tỷ lệ cao gấp đôi. Hãy giải thích vì sao việc xóa cột đó không hiệu quả và đề xuất hai bước kiểm toán hoặc giảm thiểu cụ thể.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 1,
+            "reveal_order": null
+          },
+          {
+            "kind": "HINT",
+            "content": {
+              "en": "Think about correlated proxy features (e.g., school names, clubs, ZIP codes, or historical biased labels) and subgroup evaluation.",
+              "vi": "Nghĩ về các đặc trưng đại diện tương quan (tên trường, câu lạc bộ, mã vùng hoặc nhãn lịch sử thiên lệch) và đánh giá theo nhóm con.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 2,
+            "reveal_order": 1
+          },
+          {
+            "kind": "EXPLANATION",
+            "content": {
+              "en": "Other correlated features act as proxies for protected attributes, and historical hiring labels may encode past human bias. Mitigations include subgroup error/disparity audits, proxy feature inspection, balanced data curation, and documenting limitations in a Model Card.",
+              "vi": "Các đặc trưng khác tương quan với thuộc tính nhạy cảm đóng vai trò biến đại diện (proxy), hoặc chính nhãn lịch sử đã mang thiên lệch. Cần kiểm toán sai số theo nhóm con, rà soát biến đại diện, cân bằng dữ liệu và ghi rõ giới hạn trong Model Card.",
+              "en_state": "COMPLETE",
+              "vi_state": "COMPLETE"
+            },
+            "order": 3,
+            "reveal_order": null
+          }
+        ]
+      },
+      "metadata": {
+        "stage": [
+          "PATHWAY_STAGE",
+          "AI_1_FOUNDATIONS"
+        ],
+        "difficulty": [
+          "DIFFICULTY",
+          "HARD"
+        ],
+        "primary_competency": [
+          "COMPETENCY",
+          "RAI_FAIRNESS_BIAS"
+        ],
+        "secondary_competencies": [
+          [
+            "COMPETENCY",
+            "EVAL_FAIRNESS"
+          ]
+        ],
+        "task_type": [
+          "TASK_TYPE",
+          "SHORT_ANSWER"
+        ],
+        "topics": [
+          [
+            "TOPIC",
+            "RAI_FAIRNESS"
+          ],
+          [
+            "TOPIC",
+            "RAI_BIAS"
+          ],
+          [
+            "TOPIC",
+            "RAI_MODEL_CARDS"
+          ]
+        ],
+        "prerequisites": [
+          {
+            "relationship": "REQUIRED",
+            "target_type": "TASK",
+            "target_identity": null,
+            "target_id": "ai-foundations-fairness-error-disparity",
+            "minimum_evidence": null
+          }
+        ],
+        "modalities": [
+          [
+            "DATA_MODALITY",
+            "TABULAR"
+          ],
+          [
+            "DATA_MODALITY",
+            "TEXT"
+          ]
+        ],
+        "expected_minutes": 18,
+        "resources": {
+          "compute_tier": [
+            "COMPUTE_TIER",
+            "NONE"
+          ],
+          "runtime_class": [
+            "RUNTIME_CLASS",
+            "INSTANT"
+          ],
+          "cpu_cores": 0,
+          "ram_mb": 0,
+          "gpu_count": 0,
+          "gpu_vram_mb": 0,
+          "storage_mb": 0,
+          "runtime_seconds": 0,
+          "network_policy": "DENIED"
+        }
+      },
+      "response": {
+        "type": "SHORT_ANSWER",
+        "reference_answer": {
+          "en": "Removing protected columns fails because correlated proxy features (e.g., ZIP code, clubs, school) and biased historical labels preserve demographic signals. Mitigate by auditing subgroup error rates, inspecting/removing proxy features, and documenting subgroup metrics in a Model Card.",
+          "vi": "Xóa thuộc tính nhạy cảm không đủ vì các biến đại diện tương quan (mã vùng, câu lạc bộ, tên trường) và nhãn lịch sử thiên lệch vẫn giữ lại tín hiệu đó. Cần kiểm toán tỷ lệ lỗi theo nhóm con, rà soát biến đại diện và công bố giới hạn trong Model Card.",
+          "en_state": "COMPLETE",
+          "vi_state": "COMPLETE"
+        },
+        "accepted_keywords": [
+          "proxy",
+          "correlated",
+          "subgroup",
+          "historical"
+        ],
+        "rubric_guidance": "Full credit requires explaining proxy features or historical label bias AND proposing two concrete audit/mitigation steps."
+      },
+      "scoring": {
+        "response_type": "SHORT_ANSWER",
+        "pass_threshold": "0.7",
+        "components": [
+          {
+            "method": "RUBRIC_HUMAN",
+            "weight": "1.0",
+            "configuration": {
+              "criteria": [
+                {
+                  "id": "proxy_explanation",
+                  "title": {
+                    "en": "Proxy / Historical Bias",
+                    "vi": "Giải thích biến đại diện / nhãn lịch sử",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Explains why fairness through unawareness fails via proxy features or biased labels.",
+                    "vi": "Giải thích được vì sao xóa cột không đủ do biến đại diện hoặc nhãn lịch sử.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "Partial explanation",
+                        "vi": "Giải thích chưa đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Mentions bias remains without clearly naming proxy features or label bias.",
+                        "vi": "Nêu còn thiên lệch nhưng chưa rõ cơ chế biến đại diện hay nhãn.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Clearly explains proxy feature correlation and/or historical label bias.",
+                        "vi": "Giải thích rõ tương quan biến đại diện và/hoặc thiên lệch nhãn lịch sử.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                },
+                {
+                  "id": "mitigation_steps",
+                  "title": {
+                    "en": "Audit & Mitigation Steps",
+                    "vi": "Biện pháp kiểm toán & giảm thiểu",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "description": {
+                    "en": "Proposes two actionable fairness audit or mitigation steps.",
+                    "vi": "Đề xuất hai bước kiểm toán hoặc giảm thiểu công bằng khả thi.",
+                    "en_state": "COMPLETE",
+                    "vi_state": "COMPLETE"
+                  },
+                  "maximum_points": "2",
+                  "levels": [
+                    {
+                      "id": "none",
+                      "label": {
+                        "en": "Missing / Incorrect",
+                        "vi": "Thiếu / Sai",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Does not address the criterion.",
+                        "vi": "Chưa đáp ứng được tiêu chí.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "0"
+                    },
+                    {
+                      "id": "partial",
+                      "label": {
+                        "en": "One valid step",
+                        "vi": "Một biện pháp đúng",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Proposes only one actionable audit or mitigation step.",
+                        "vi": "Chỉ đề xuất được một bước kiểm toán hoặc giảm thiểu.",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "1"
+                    },
+                    {
+                      "id": "full",
+                      "label": {
+                        "en": "Complete",
+                        "vi": "Đầy đủ",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "description": {
+                        "en": "Proposes two concrete steps (e.g., subgroup disparity audit, proxy review, reweighting/thresholding, Model Card).",
+                        "vi": "Đề xuất đủ hai bước cụ thể (kiểm toán nhóm con, rà soát biến đại diện, chỉnh ngưỡng/trọng số, Model Card).",
+                        "en_state": "COMPLETE",
+                        "vi_state": "COMPLETE"
+                      },
+                      "points": "2"
+                    }
+                  ]
+                }
+              ],
+              "reviewer_guidance": "Accept either English or Vietnamese answers with clear reasoning.",
+              "exemplar": "Fairness through unawareness fails because proxy features (like postal code, university, or extracurriculars) correlate with demographics, and historical hiring labels reflect past bias. We should run subgroup FPR/FNR audits, inspect high-importance proxy features, and document limitations in a Model Card."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

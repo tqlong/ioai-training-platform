@@ -1,5 +1,5 @@
 import type { AuthorVocabularyRecord } from '@ioai/api-client';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import {
   CurriculumEditor,
@@ -48,7 +48,8 @@ describe('canonical curriculum editor', () => {
       target: { value: 'AI_1_FOUNDATIONS' },
     });
     rerender(<CurriculumEditor onChange={(next) => { value = next; }} value={value} vocabulary={vocabulary} />);
-    fireEvent.click(screen.getByRole('checkbox', { name: /Confusion Matrix/ }));
+    const topicsList = screen.getByRole('listbox', { name: 'Topics' });
+    fireEvent.click(within(topicsList).getByRole('option', { name: /Confusion Matrix/ }));
 
     expect(value.stage).toEqual(['PATHWAY_STAGE', 'AI_1_FOUNDATIONS']);
     expect(value.topics).toEqual([['TOPIC', 'ML_CONFUSION_MATRIX']]);
@@ -61,8 +62,9 @@ describe('canonical curriculum editor', () => {
       <CurriculumEditor onChange={(next) => { value = next; }} value={value} vocabulary={vocabulary} />,
     );
 
+    const secondaryList = screen.getByRole('listbox', { name: /Secondary competencies/ });
     for (const name of ['Statistics', 'Classification competency', 'Python']) {
-      fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(name) }));
+      fireEvent.click(within(secondaryList).getByRole('option', { name: new RegExp(name) }));
       rerender(<CurriculumEditor onChange={(next) => { value = next; }} value={value} vocabulary={vocabulary} />);
     }
 
@@ -123,5 +125,92 @@ describe('canonical curriculum editor', () => {
     const value = emptyCurriculumDraft();
     render(<CurriculumEditor onChange={() => undefined} value={value} vocabulary={vocabulary} />);
     expect(screen.getByText(/Confusion Matrix · VI Confusion Matrix/)).toBeTruthy();
+  });
+
+  it('disables the selected primary competency in secondary competencies and removes duplicates', () => {
+    let value = emptyCurriculumDraft();
+    const { rerender } = render(
+      <CurriculumEditor onChange={(next) => { value = next; }} value={value} vocabulary={vocabulary} />,
+    );
+
+    const secondaryList = screen.getByRole('listbox', { name: /Secondary competencies/ });
+    // Check Statistics as a secondary competency first
+    fireEvent.click(within(secondaryList).getByRole('option', { name: /Statistics/ }));
+    rerender(<CurriculumEditor onChange={(next) => { value = next; }} value={value} vocabulary={vocabulary} />);
+    expect(value.secondary_competencies).toEqual([['COMPETENCY', 'MATH_STATISTICS']]);
+
+    // Select Statistics as Primary competency -> automatically removed from secondary & disabled
+    fireEvent.change(screen.getByRole('combobox', { name: 'Primary competency' }), {
+      target: { value: 'MATH_STATISTICS' },
+    });
+    rerender(<CurriculumEditor onChange={(next) => { value = next; }} value={value} vocabulary={vocabulary} />);
+
+    expect(value.primary_competency).toEqual(['COMPETENCY', 'MATH_STATISTICS']);
+    expect(value.secondary_competencies).toEqual([]);
+    const statsOption = within(secondaryList).getByRole('option', { name: /Statistics.*\(Primary\)/ });
+    expect(statsOption.getAttribute('aria-disabled')).toBe('true');
+    expect(statsOption.getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('uses roving tabIndex, arrow keys, and Space in secondary competencies and topics listboxes', () => {
+    const multiTopicVocab = [
+      ...vocabulary,
+      record('TOPIC', 'ML_PRECISION', 'Precision', ['TOPIC_EVALUATION', 'ML_PRECISION']),
+      record('TOPIC', 'ML_RECALL', 'Recall', ['TOPIC_EVALUATION', 'ML_RECALL']),
+    ];
+    let value = emptyCurriculumDraft();
+    const { rerender } = render(
+      <CurriculumEditor
+        onChange={(next) => { value = next; }}
+        value={value}
+        vocabulary={multiTopicVocab}
+      />,
+    );
+
+    const topicsList = screen.getByRole('listbox', { name: 'Topics' });
+    const topicOptions = [
+      within(topicsList).getByRole('option', { name: /Confusion Matrix/ }),
+      within(topicsList).getByRole('option', { name: /Precision/ }),
+      within(topicsList).getByRole('option', { name: /Recall/ }),
+    ];
+
+    expect(topicOptions.map((el) => el.tabIndex)).toEqual([0, -1, -1]);
+
+    topicOptions[0]!.focus();
+    fireEvent.keyDown(topicOptions[0]!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(topicOptions[1]);
+    expect(topicOptions.map((el) => el.tabIndex)).toEqual([-1, 0, -1]);
+
+    // Space toggles selection on the focused option
+    fireEvent.keyDown(topicOptions[1]!, { key: ' ' });
+    rerender(<CurriculumEditor onChange={(next) => { value = next; }} value={value} vocabulary={multiTopicVocab} />);
+    expect(value.topics).toEqual([['TOPIC', 'ML_PRECISION']]);
+    expect(topicOptions[1]!.getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.keyDown(topicOptions[1]!, { key: 'End' });
+    expect(document.activeElement).toBe(topicOptions[2]);
+    expect(topicOptions.map((el) => el.tabIndex)).toEqual([-1, -1, 0]);
+
+    fireEvent.keyDown(topicOptions[2]!, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(topicOptions[1]);
+
+    fireEvent.keyDown(topicOptions[1]!, { key: 'Home' });
+    expect(document.activeElement).toBe(topicOptions[0]);
+
+    // Secondary competencies also uses roving tabIndex (single Tab stop)
+    const secondaryList = screen.getByRole('listbox', { name: /Secondary competencies/ });
+    const compOptions = [
+      within(secondaryList).getByRole('option', { name: /Metrics/ }),
+      within(secondaryList).getByRole('option', { name: /Statistics/ }),
+      within(secondaryList).getByRole('option', { name: /Classification competency/ }),
+      within(secondaryList).getByRole('option', { name: /Python/ }),
+    ];
+    expect(compOptions.map((el) => el.tabIndex)).toEqual([0, -1, -1, -1]);
+
+    // Filtering out the active topic keeps the first remaining topic Tab-focusable
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search canonical topics' }), {
+      target: { value: 'Recall' },
+    });
+    expect(within(topicsList).getByRole('option', { name: /Recall/ }).tabIndex).toBe(0);
   });
 });

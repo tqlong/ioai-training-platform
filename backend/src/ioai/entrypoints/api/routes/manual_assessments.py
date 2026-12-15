@@ -9,6 +9,7 @@ from ioai.application.problems.manual_assessment import (
     AssessmentDecision,
     AssessmentNotFoundError,
     AssessmentRecord,
+    AssessmentRecordPage,
 )
 
 from ..contracts.errors import ErrorResponse
@@ -25,7 +26,7 @@ from .public_problems import _submission_response
 class ManualAssessmentService(Protocol):
     def list_assessments(
         self, *, status: str, problem: str | None, limit: int, offset: int
-    ) -> tuple[AssessmentRecord, ...]: ...
+    ) -> AssessmentRecordPage: ...
 
     def get_assessment(self, attempt_id: str) -> AssessmentRecord: ...
 
@@ -74,12 +75,16 @@ def author_assessment_router(service: ManualAssessmentService) -> APIRouter:
         limit: int = Query(default=50, ge=1, le=100),
         offset: int = Query(default=0, ge=0),
     ) -> AssessmentListResponse:
-        records = service.list_assessments(
+        page = service.list_assessments(
             status=status, problem=problem, limit=limit, offset=offset
         )
+        next_offset = (
+            offset + len(page.items) if offset + len(page.items) < page.total else None
+        )
         return AssessmentListResponse(
-            items=[_list_item(record) for record in records],
-            next_offset=offset + len(records) if len(records) == limit else None,
+            items=[_list_item(record) for record in page.items],
+            total=page.total,
+            next_offset=next_offset,
         )
 
     @router.get(

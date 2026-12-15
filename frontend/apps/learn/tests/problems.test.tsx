@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import {
   ProblemDiscovery,
@@ -93,17 +93,18 @@ describe('IOAI Learn URL-owned discovery', () => {
     expect(screen.getByRole('searchbox', { name: 'Search problems' })).toHaveValue('metrics');
     expect(screen.getByRole('combobox', { name: 'Topic' })).toHaveValue('MATH_BAYES');
     expect(screen.getByRole('checkbox', { name: 'Include subtopics' })).toBeChecked();
-    expect(screen.getByText('3 problems')).toBeInTheDocument();
+    expect(screen.getByText('3 problems found')).toBeInTheDocument();
     const openFilters = screen.getByRole('button', { name: 'Open filters' });
     fireEvent.click(openFilters);
     expect(screen.getByRole('searchbox', { name: 'Search problems' })).toHaveFocus();
-    expect(screen.getByRole('button', { name: 'Show 3 problems' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apply filters' })).toBeInTheDocument();
+    expect(screen.getByText('3 problems found')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close filters' }));
     expect(openFilters).toHaveFocus();
     expect(screen.getByRole('link', { name: 'Remove topic: Bayes theorem' })).toHaveAttribute(
       'href', expect.not.stringContaining('topic='),
     );
-    expect(screen.getByRole('link', { name: 'Clear filters' })).toHaveAttribute('href', '/problems');
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Topic family shortcuts' }).children).toHaveLength(8);
     expect(screen.getAllByText('Metrics basics')).toHaveLength(2);
     expect(document.body.textContent).not.toContain('Draft preview');
@@ -125,8 +126,7 @@ describe('IOAI Learn URL-owned discovery', () => {
     const empty = screen.getByRole('status', { name: 'No matching problems' });
     expect(empty).toHaveTextContent('search: missing');
     expect(empty).toHaveTextContent('Easy');
-    expect(within(empty).getByRole('link', { name: 'Clear filters' }))
-      .toHaveAttribute('href', '/problems');
+    expect(within(empty).getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
   });
 
   it('manages mobile filter sheet dialog accessibility, escape key, focus trapping, and details collapsing', () => {
@@ -235,7 +235,8 @@ describe('IOAI Learn URL-owned discovery', () => {
 
     // Pick Mathematics via mouse click
     const listbox = screen.getByRole('listbox');
-    const mathOption = within(listbox).getByRole('button', { name: 'Mathematics' });
+    const mathOption = within(listbox).getByRole('option', { name: 'Mathematics' });
+    expect(mathOption).toHaveAttribute('aria-selected', 'false');
     fireEvent.click(mathOption);
 
     // Topic value updates and subtopics checkbox lights up immediately!
@@ -245,11 +246,176 @@ describe('IOAI Learn URL-owned discovery', () => {
     // Now, without clearing, click again to choose a different topic via mouse
     fireEvent.click(topicInput);
     const updatedListbox = screen.getByRole('listbox');
-    const dataOption = within(updatedListbox).getByRole('button', { name: 'Data' });
+    expect(within(updatedListbox).getByRole('option', { name: 'Mathematics' })).toHaveAttribute('aria-selected', 'true');
+    const dataOption = within(updatedListbox).getByRole('option', { name: 'Data' });
     fireEvent.click(dataOption);
 
     // Successfully switched with 1 mouse click!
     expect(topicInput).toHaveValue('TOPIC_DATA');
     expect(subtopicsCheckbox).not.toBeDisabled();
+  });
+
+  it('keeps focus on topic combobox without trapping Tab in the dropdown and supports Arrow/Enter/Escape', () => {
+    const query = parseProblemSearchParams({ stage: 'AI_1_FOUNDATIONS' }, vocabulary);
+    render(
+      <ProblemDiscovery
+        vocabulary={vocabulary}
+        query={query}
+        resultCount={1}
+        items={[]}
+      />,
+    );
+
+    const topicInput = screen.getByRole('combobox', { name: 'Topic' });
+    const difficultySelect = screen.getByRole('combobox', { name: 'Difficulty' });
+
+    // Tabbing/focusing onto the topic combobox must keep focus on the input and not trap focus
+    topicInput.focus();
+    expect(topicInput).toHaveFocus();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+    // Pressing ArrowDown opens the listbox while keeping focus on the combobox
+    fireEvent.keyDown(topicInput, { key: 'ArrowDown' });
+    const listbox = screen.getByRole('listbox');
+    expect(topicInput).toHaveFocus();
+
+    // Every option inside the listbox must be removed from the Tab sequence and expose option semantics
+    const optionButtons = within(listbox).getAllByRole('option');
+    expect(optionButtons.length).toBeGreaterThan(1);
+    for (const btn of optionButtons) {
+      expect(btn).toHaveAttribute('tabindex', '-1');
+      expect(btn).toHaveAttribute('aria-selected');
+    }
+
+    // Typing into Topic opens the listbox and ArrowDown/ArrowUp updates aria-activedescendant
+    fireEvent.change(topicInput, { target: { value: 'prob' } });
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    fireEvent.keyDown(topicInput, { key: 'ArrowDown' });
+    expect(topicInput).toHaveAttribute('aria-activedescendant', 'topic-option-0');
+    fireEvent.keyDown(topicInput, { key: 'ArrowDown' });
+    expect(topicInput).toHaveAttribute('aria-activedescendant', 'topic-option-1');
+    fireEvent.keyDown(topicInput, { key: 'ArrowUp' });
+    expect(topicInput).toHaveAttribute('aria-activedescendant', 'topic-option-0');
+
+    // Pressing Escape closes the dropdown and keeps focus on the combobox
+    fireEvent.keyDown(topicInput, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(topicInput).toHaveFocus();
+
+    // ArrowDown -> ArrowDown -> Enter selects Mathematics (index 0 is All topics, index 1 is Mathematics)
+    fireEvent.keyDown(topicInput, { key: 'ArrowDown' });
+    fireEvent.keyDown(topicInput, { key: 'ArrowDown' });
+    fireEvent.keyDown(topicInput, { key: 'Enter' });
+    expect(topicInput).toHaveValue('TOPIC_MATHEMATICS');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(topicInput).toHaveFocus();
+
+    // Opening dropdown and blurring to the next control (Tab out) closes the dropdown cleanly
+    fireEvent.click(topicInput);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    fireEvent.blur(topicInput, { relatedTarget: difficultySelect });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('closes only the topic dropdown on Escape without closing the mobile filter sheet', () => {
+    const query = parseProblemSearchParams({ stage: 'AI_1_FOUNDATIONS' }, vocabulary);
+    render(
+      <ProblemDiscovery
+        vocabulary={vocabulary}
+        query={query}
+        resultCount={1}
+        items={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open filters' }));
+    expect(screen.getByRole('dialog', { name: 'Filter problems' })).toBeInTheDocument();
+
+    const topicInput = screen.getByRole('combobox', { name: 'Topic' });
+    fireEvent.click(topicInput);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+    fireEvent.keyDown(topicInput, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Filter problems' })).toBeInTheDocument();
+    expect(topicInput).toHaveFocus();
+  });
+
+  it('always labels the filter submit button Apply filters and shows N problems found above results', () => {
+    const query = parseProblemSearchParams({ stage: 'AI_1_FOUNDATIONS' }, vocabulary);
+    render(
+      <ProblemDiscovery
+        vocabulary={vocabulary}
+        query={query}
+        resultCount={1}
+        items={[{
+          slug: 'metrics-basics', public_short_id: 'metrics-basics',
+          title: { en: 'Metrics basics', vi: 'Độ đo' },
+          objective: { en: 'Calculate metrics.', vi: 'Tính độ đo.' },
+          stage_code: 'AI_1_FOUNDATIONS', difficulty_code: 'EASY',
+          primary_competency_code: 'EVAL_METRICS', topic_codes: ['MATH_BAYES'],
+          remaining_topic_count: 0, task_type_code: 'QUIZ_SINGLE',
+          expected_minutes: 10, compute_tier_code: 'NONE',
+          published_at: '2026-08-09T00:00:00Z',
+        }]}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Apply filters' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Show \d+ problems/ })).not.toBeInTheDocument();
+    expect(screen.getByText('1 problem found')).toBeInTheDocument();
+  });
+
+  it('opens the mobile filter dialog on Enter without submitting the filter form', () => {
+    const query = parseProblemSearchParams({ stage: 'AI_1_FOUNDATIONS' }, vocabulary);
+    const onSubmit = vi.fn((event: Event) => event.preventDefault());
+    render(
+      <ProblemDiscovery
+        vocabulary={vocabulary}
+        query={query}
+        resultCount={1}
+        items={[]}
+      />,
+    );
+
+    const form = document.getElementById('problem-filters')!;
+    form.addEventListener('submit', onSubmit);
+
+    const openFilters = screen.getByRole('button', { name: 'Open filters' });
+    openFilters.focus();
+    const enterEvent = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    act(() => {
+      openFilters.dispatchEvent(enterEvent);
+    });
+
+    expect(enterEvent.defaultPrevented).toBe(true);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Filter problems' })).toBeInTheDocument();
+
+    const followUpSubmit = new Event('submit', { bubbles: true, cancelable: true });
+    form.dispatchEvent(followUpSubmit);
+    expect(followUpSubmit.defaultPrevented).toBe(true);
+  });
+
+  it('renders Clear filters as semantic buttons that invoke onClearFilters', () => {
+    const query = parseProblemSearchParams({ stage: 'AI_1_FOUNDATIONS', q: 'metrics' }, vocabulary);
+    const onClearFilters = vi.fn();
+    render(
+      <ProblemDiscovery
+        vocabulary={vocabulary}
+        query={query}
+        resultCount={1}
+        items={[]}
+        onClearFilters={onClearFilters}
+      />,
+    );
+
+    const clearButtons = screen.getAllByRole('button', { name: 'Clear filters' });
+    expect(clearButtons).toHaveLength(2);
+    for (const button of clearButtons) {
+      expect(button).toHaveAttribute('type', 'button');
+      fireEvent.click(button);
+    }
+    expect(onClearFilters).toHaveBeenCalledTimes(2);
   });
 });

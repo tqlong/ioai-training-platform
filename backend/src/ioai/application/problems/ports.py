@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from types import TracebackType
@@ -45,6 +46,12 @@ class DraftRepository(Protocol):
     ) -> ProblemRevision: ...
 
     def record_validation(self, report: ValidationReport) -> None: ...
+
+    def existing_slugs(self, slugs: Collection[str]) -> frozenset[str]: ...
+
+    def get_many_current(
+        self, problem_ids: Sequence[ProblemId]
+    ) -> tuple[ProblemRevision, ...]: ...
 
 
 class EditorialRepository(Protocol):

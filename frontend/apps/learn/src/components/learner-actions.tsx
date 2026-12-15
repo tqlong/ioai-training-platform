@@ -14,6 +14,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { learnApi } from '../api';
 import { browserProgressAdapter } from '../learner-progress';
+import { generateClientUuid } from '../random-id';
 import { ResponseEntry } from './response-entry';
 
 type Props = {
@@ -33,7 +34,7 @@ export function LearnerActions({
   submitFeedback = (problemSlug, request) => learnApi.submitPublicFeedback(problemSlug, request),
   getRecommendation = (problemSlug, query) => learnApi.getPublicRecommendation(problemSlug, query),
   assessmentKeyGenerator,
-  feedbackKeyGenerator = () => crypto.randomUUID(),
+  feedbackKeyGenerator = generateClientUuid,
 }: Props) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [recommendation, setRecommendation] = useState<PublicProblemRecommendation | null>();
@@ -78,12 +79,13 @@ function FeedbackDialog({ slug, submit, keyGenerator, onClose }: {
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<PublicFeedbackReceipt>();
   const [pending, setPending] = useState(false);
+  const submitted = Boolean(receipt);
   const key = useRef<string>();
   const categoryRef = useRef<HTMLSelectElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   useEffect(() => { categoryRef.current?.focus(); }, []);
   const send = async () => {
-    if (!message.trim() || pending) return;
+    if (!message.trim() || pending || submitted) return;
     key.current ??= keyGenerator();
     setPending(true); setError('');
     try { setReceipt(await submit(slug, { feedback_key: key.current, category, message: message.trim() })); }
@@ -100,12 +102,12 @@ function FeedbackDialog({ slug, submit, keyGenerator, onClose }: {
   }}>
     <section ref={dialogRef} className="feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
       <h2 id="feedback-title">Report a problem</h2>
-      <label><span>Category</span><select ref={categoryRef} value={category} onChange={event => setCategory(event.target.value as PublicFeedbackRequest['category'])}><option value="CONTENT_ISSUE">Content issue</option><option value="TYPO">Typo</option><option value="SCORING_ISSUE">Scoring issue</option><option value="ACCESSIBILITY">Accessibility</option><option value="OTHER">Other</option></select></label>
-      <label><span>Message</span><textarea maxLength={2000} value={message} onChange={event => setMessage(event.target.value)} /></label>
+      <label><span>Category</span><select ref={categoryRef} value={category} disabled={pending || submitted} onChange={event => setCategory(event.target.value as PublicFeedbackRequest['category'])}><option value="CONTENT_ISSUE">Content issue</option><option value="TYPO">Typo</option><option value="SCORING_ISSUE">Scoring issue</option><option value="ACCESSIBILITY">Accessibility</option><option value="OTHER">Other</option></select></label>
+      <label><span>Message</span><textarea maxLength={2000} value={message} disabled={pending || submitted} onChange={event => setMessage(event.target.value)} /></label>
       {pending ? <p role="status">Sending feedback…</p> : null}
       {error ? <div role="alert"><p>{error}</p><button type="button" onClick={() => void send()}>Try feedback again</button></div> : null}
       {receipt ? <p role="status">{receipt.message}</p> : null}
-      <div className="dialog-actions"><button type="button" onClick={() => void send()} disabled={!message.trim() || pending}>Send feedback</button><button type="button" onClick={onClose}>Close feedback</button></div>
+      <div className="dialog-actions"><button type="button" onClick={() => void send()} disabled={!message.trim() || pending || submitted}>{pending ? 'Sending…' : submitted ? 'Feedback sent' : 'Send feedback'}</button><button type="button" onClick={onClose}>Close feedback</button></div>
     </section>
   </div>;
 }

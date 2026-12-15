@@ -535,6 +535,8 @@ def test_manual_assessment_receipt_decision_and_correction_are_snapshot_bound(
         params={"status": "PENDING", "problem": published.slug, "limit": 1},
     )
     assert queue.status_code == 200
+    assert queue.json()["total"] == 1
+    assert queue.json()["next_offset"] is None
     assert [item["attempt_id"] for item in queue.json()["items"]] == [attempt_id]
     assert client.get(f"/api/v1/submissions/{attempt_id}").status_code == 422
     assert (

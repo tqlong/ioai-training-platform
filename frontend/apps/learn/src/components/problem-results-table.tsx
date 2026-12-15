@@ -2,7 +2,7 @@
 
 import type { PublicProblemList } from '@ioai/api-client';
 import Link from 'next/link';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 
 
 type ProblemItem = PublicProblemList['items'][number];
@@ -61,11 +61,8 @@ export function ProblemResultsTable({
             return (
               <tr
                 key={item.slug}
-                tabIndex={0}
                 data-href={href}
                 onClick={navigateRow}
-                onKeyDown={navigateRowWithKeyboard}
-                aria-label={`${item.title.en}, ${STATUS_LABELS[itemProgress.status]}`}
               >
                 <td>
                   <span className={`status status-${itemProgress.status.toLowerCase()}`}>
@@ -158,11 +155,6 @@ const isInteractive = (target: EventTarget | null): boolean =>
 
 const navigateRow = (event: MouseEvent<HTMLTableRowElement>): void => {
   if (isInteractive(event.target)) return;
-  activateProblemLink(event.currentTarget);
-};
-
-const navigateRowWithKeyboard = (event: KeyboardEvent<HTMLTableRowElement>): void => {
-  if (event.key !== 'Enter' || isInteractive(event.target)) return;
   activateProblemLink(event.currentTarget);
 };
 

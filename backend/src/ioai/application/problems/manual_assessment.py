@@ -49,10 +49,18 @@ class AssessmentRecord:
     decision_history: tuple[AssessmentDecision, ...] = ()
 
 
+@dataclass(frozen=True, slots=True)
+class AssessmentRecordPage:
+    items: tuple[AssessmentRecord, ...]
+    total: int
+
+
 class ManualAssessmentRepository(Protocol):
     def list_records(
         self, *, status: str, problem: str | None, limit: int, offset: int
     ) -> tuple[AssessmentRecord, ...]: ...
+
+    def count_records(self, *, status: str, problem: str | None) -> int: ...
 
     def get_record(
         self, attempt_id: str, *, lock: bool = False
@@ -91,14 +99,17 @@ class ListManualAssessments:
         problem: str | None = None,
         limit: int = 50,
         offset: int = 0,
-    ):
+    ) -> AssessmentRecordPage:
         if status not in {"PENDING", "ASSESSED", "ALL"}:
             raise ValueError("assessment status is invalid")
         if limit < 1 or limit > 100 or offset < 0:
             raise ValueError("assessment pagination is invalid")
         with self._factory() as work:
-            return work.assessments.list_records(
-                status=status, problem=problem, limit=limit, offset=offset
+            return AssessmentRecordPage(
+                items=work.assessments.list_records(
+                    status=status, problem=problem, limit=limit, offset=offset
+                ),
+                total=work.assessments.count_records(status=status, problem=problem),
             )
 
 

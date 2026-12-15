@@ -106,7 +106,7 @@ test.describe.serial('Release 0 learner solving loop', () => {
     await page.goto(`${learnBase}/problems?stage=AI_1_FOUNDATIONS&q=Learner%20e2e`);
     await expect(page.getByRole('list', { name: 'Published problem cards' })).toBeVisible();
     await page.getByRole('button', { name: 'Open filters' }).click();
-    await expect(page.getByRole('button', { name: /Show \d+ problems/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Apply filters' })).toBeVisible();
 
     for (const width of [768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -179,8 +179,9 @@ test.describe.serial('Release 0 learner solving loop', () => {
   });
 
   test('returns a bounded anonymous abuse response without moderation details', async ({ request }) => {
+    const limit = Number(process.env.IOAI_FEEDBACK_RATE_LIMIT ?? 30);
     let response;
-    for (let index = 0; index < 6; index += 1) {
+    for (let index = 0; index <= limit; index += 1) {
       response = await request.post(`${apiBase}/problems/${problems.single}/feedback`, {
         data: { feedback_key: `abuse-${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${index}`, category: 'OTHER', message: 'Bounded report.' },
       });

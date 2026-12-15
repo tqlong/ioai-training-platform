@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Copy, Check } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Check, ChevronDown, ChevronUp, Copy, Eye, Loader2, Save, ShieldCheck, X } from 'lucide-react';
 
-import { ApiError, type AuthorDraft, type AuthorDraftList, type SaveDraftRequest, type ValidationReport } from '@ioai/api-client';
+import { ApiError, type AuthorDraft, type AuthorDraftList, type SaveDraftRequest, type StartRevisionRequest, type ValidationReport } from '@ioai/api-client';
 
 import { studioApi } from '../api';
 import { RevisionHistoryModal, type RevisionHistoryItem } from './revision-history-modal';
@@ -46,6 +46,8 @@ export function DraftEditor({
   reloadDraft = studioApi.getAuthorDraft,
   validateDraft = studioApi.validateAuthorDraft,
   listRevisions = (problemId: string) => studioApi.listAuthorDrafts({ search: problemId }),
+  startRevision = studioApi.startAuthorRevision,
+  onOpenProblem = (problemId: string) => { window.location.assign(`/author/problems/${problemId}`); },
   autosaveDelay = 1200,
 }: {
   initialDraft: AuthorDraft;
@@ -53,6 +55,8 @@ export function DraftEditor({
   reloadDraft?: (problemId: string) => Promise<AuthorDraft>;
   validateDraft?: (revisionId: string, version: number) => Promise<ValidationReport>;
   listRevisions?: (problemId: string) => Promise<AuthorDraftList>;
+  startRevision?: (problemId: string, request: StartRevisionRequest) => Promise<AuthorDraft>;
+  onOpenProblem?: (problemId: string) => void;
   autosaveDelay?: number;
 }) {
   const initialAutoSlug = initialDraft.slug === null && isContentDraft(initialDraft.content)
@@ -88,17 +92,27 @@ export function DraftEditor({
   const [validationReport, setValidationReport] = useState<ValidationReport | null>(null);
   const [validationFailed, setValidationFailed] = useState(false);
   const [validating, setValidating] = useState(false);
+  const [autoFocusValidation, setAutoFocusValidation] = useState(false);
+  const [pendingFocusTarget, setPendingFocusTarget] = useState<{ id: string; nonce: number } | null>(null);
   const [pendingCurriculumChange, setPendingCurriculumChange] = useState<{
     nextCurriculum: CurriculumDraft;
     targetType: ResponseType;
   } | null>(null);
   const previewing = useRef(false);
+  const focusRafRef = useRef<number | null>(null);
   const recoveryKey = `ioai:studio:recovery:${initialDraft.revision_id}`;
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [readOnlyExpanded, setReadOnlyExpanded] = useState(false);
+  const [mobileValidationOpen, setMobileValidationOpen] = useState(false);
+  const [mobileStepsOpen, setMobileStepsOpen] = useState(false);
   const [historyRevisions, setHistoryRevisions] = useState<RevisionHistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [startingRevision, setStartingRevision] = useState(false);
+  const [startRevisionError, setStartRevisionError] = useState('');
   const historyTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const startRevisionTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const startRevisionErrorCloseRef = useRef<HTMLButtonElement | null>(null);
 
   const openHistory = async () => {
     setHistoryOpen(true);
@@ -155,6 +169,7 @@ export function DraftEditor({
     setSaveState('idle');
     setValidationReport(null);
     setValidationFailed(false);
+    setStartRevisionError('');
   }, [initialDraft.revision_id]);
 
   const handleCopy = (key: string, text: string) => {
@@ -167,6 +182,7 @@ export function DraftEditor({
     setValidating(true);
     try {
       setValidationFailed(false);
+      setAutoFocusValidation(true);
       setValidationReport(await validateDraft(draft.revision_id, draft.version));
     } catch {
       setValidationFailed(true);
@@ -193,6 +209,55 @@ export function DraftEditor({
   };
 
   const isReadOnly = draft.editorial_status !== 'DRAFT';
+  const canStartNewRevision = ['PUBLISHED', 'ARCHIVED', 'CHANGES_REQUESTED'].includes(draft.editorial_status);
+  const startRevisionLabel = draft.editorial_status === 'PUBLISHED'
+    ? 'Edit as new draft'
+    : draft.editorial_status === 'ARCHIVED'
+      ? 'Create new draft'
+      : 'Address changes';
+
+  const closeStartRevisionError = () => {
+    setStartRevisionError('');
+    startRevisionTriggerRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!startRevisionError) return;
+    startRevisionErrorCloseRef.current?.focus();
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeStartRevisionError();
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        startRevisionErrorCloseRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [startRevisionError]);
+
+  const handleStartRevision = async () => {
+    if (!canStartNewRevision || startingRevision) return;
+    setStartingRevision(true);
+    setStartRevisionError('');
+    try {
+      await startRevision(draft.problem_id, {
+        source_revision_id: draft.revision_id,
+        expected_version: draft.version,
+        operation_id: globalThis.crypto?.randomUUID?.() ?? `revise-${draft.version}`,
+      });
+      onOpenProblem(draft.problem_id);
+    } catch (caught) {
+      setStartRevisionError(
+        caught instanceof ApiError
+          ? caught.message
+          : 'A new draft revision could not be started. Reload and try again.',
+      );
+    } finally {
+      setStartingRevision(false);
+    }
+  };
   const isDirty = !isReadOnly && dirtyFields.size > 0;
   useEffect(() => {
     const protectUnsaved = (event: BeforeUnloadEvent) => {
@@ -229,6 +294,19 @@ export function DraftEditor({
 
   const [activeSection, setActiveSection] = useState<SectionId>('basics');
   const [focusMode, setFocusMode] = useState(true);
+  const suppressScrollSpyUntil = useRef(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mediaQuery = window.matchMedia('(max-width: 1023px)');
+    const enforceFocusOnCompact = (matches: boolean) => {
+      if (matches) setFocusMode(true);
+    };
+    enforceFocusOnCompact(mediaQuery.matches);
+    const handleChange = (event: MediaQueryListEvent) => enforceFocusOnCompact(event.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   const sectionForTarget = (targetId: string): SectionId | null => {
     if (targetId.startsWith('field-slug') || targetId === 'basics') return 'basics';
@@ -241,6 +319,9 @@ export function DraftEditor({
     ) return 'assessment';
     if (
       targetId.startsWith('field-metadata-pathway')
+      || targetId.startsWith('field-metadata-difficulty')
+      || targetId.startsWith('field-metadata-primary')
+      || targetId.startsWith('field-metadata-topics')
       || targetId.startsWith('field-metadata-task')
       || targetId === 'curriculum'
     ) return 'curriculum';
@@ -256,9 +337,18 @@ export function DraftEditor({
 
   const focusElementById = (targetId: string) => {
     if (typeof window === 'undefined') return;
-    requestAnimationFrame(() => {
+    if (focusRafRef.current !== null) {
+      cancelAnimationFrame(focusRafRef.current);
+    }
+    focusRafRef.current = requestAnimationFrame(() => {
+      focusRafRef.current = null;
       try {
-        const targetEl = document.getElementById(targetId);
+        const fallbackAnchor = (() => {
+          const sectionId = sectionForTarget(targetId);
+          return sectionId ? SECTIONS.find((s) => s.id === sectionId)?.anchor : undefined;
+        })();
+        const targetEl = document.getElementById(targetId)
+          ?? (fallbackAnchor ? document.getElementById(fallbackAnchor) : null);
         if (!targetEl) return;
         if (typeof targetEl.scrollIntoView === 'function') {
           targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -283,12 +373,61 @@ export function DraftEditor({
   };
 
   const focusValidationTarget = (targetId: string) => {
+    suppressScrollSpyUntil.current = Date.now() + 600;
+    setAutoFocusValidation(false);
     const section = sectionForTarget(targetId);
     if (section) setActiveSection(section);
-    focusElementById(targetId);
+    setPendingFocusTarget((prev) => ({ id: targetId, nonce: (prev?.nonce ?? 0) + 1 }));
   };
 
+  useEffect(() => {
+    if (!pendingFocusTarget) return;
+    focusElementById(pendingFocusTarget.id);
+    setPendingFocusTarget(null);
+  }, [pendingFocusTarget, activeSection]);
+
+  useEffect(() => () => {
+    if (focusRafRef.current !== null) {
+      cancelAnimationFrame(focusRafRef.current);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (focusMode || typeof window === 'undefined') return;
+    let rafId: number | null = null;
+    const syncActiveSectionFromScroll = () => {
+      rafId = null;
+      if (Date.now() < suppressScrollSpyUntil.current) return;
+      const threshold = 160;
+      let matched: SectionId = SECTIONS[0]!.id;
+      for (const section of SECTIONS) {
+        const el = document.getElementById(section.anchor);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.height === 0) continue;
+        if (rect.top <= threshold) {
+          matched = section.id;
+        }
+      }
+      setActiveSection((current) => (current === matched ? current : matched));
+    };
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      if (typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(syncActiveSectionFromScroll);
+      } else {
+        syncActiveSectionFromScroll();
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [focusMode]);
+
   const handleSelectSection = (sectionId: SectionId) => {
+    suppressScrollSpyUntil.current = Date.now() + 600;
     setActiveSection(sectionId);
     const target = SECTIONS.find((s) => s.id === sectionId);
     const targetAnchor = target?.anchor ?? sectionId;
@@ -326,6 +465,7 @@ export function DraftEditor({
       safeRemoveRecovery(recoveryKey);
       try {
         const report = await validateDraft(saved.revision_id, saved.version);
+        setAutoFocusValidation(false);
         setValidationReport(report);
         setValidationFailed(false);
       } catch {
@@ -410,7 +550,8 @@ export function DraftEditor({
         <nav aria-label="Editor header" className="studio-nav">
           <div className="studio-brand-container">
             <div className="editor-brand-group">
-            <Link href="/author/problems" className="studio-brand">
+            <Link href="/author/problems" className="studio-brand" title="Back to IOAI Studio">
+              <ArrowLeft className="mobile-back-icon" size={20} strokeWidth={2.4} aria-hidden="true" />
               <span className="studio-brand-title">IOAI Studio</span>
             </Link>
             <span className="editor-nav-sep" aria-hidden="true">/</span>
@@ -455,21 +596,52 @@ export function DraftEditor({
                 className="preview-as-learner-link dark-btn"
                 href={`/author/problems/${draft.problem_id}/preview`}
                 onClick={handlePreview}
+                title="Preview as learner"
               >
-                Preview as learner
+                <Eye className="mobile-action-icon" size={18} strokeWidth={2.4} aria-hidden="true" />
+                <span className="action-btn-label">Preview as learner</span>
               </Link>
               <button
-                className="save-draft-btn dark-save"
+                className={`save-draft-btn dark-save${
+                  saveState === 'failed'
+                    ? ' is-save-failed'
+                    : saveState === 'saved' && !isDirty
+                      ? ' is-save-ok'
+                      : ''
+                }`}
                 disabled={isReadOnly || saveState === 'saving' || !isDirty}
                 onClick={save}
+                title={
+                  saveState === 'failed'
+                    ? 'Save failed — tap to retry'
+                    : saveState === 'saved' && !isDirty
+                      ? 'Saved'
+                      : 'Save draft'
+                }
                 type="button"
               >
-                Save draft
+                {saveState === 'failed' ? (
+                  <AlertTriangle className="mobile-action-icon" size={18} strokeWidth={2.4} aria-hidden="true" />
+                ) : saveState === 'saving' ? (
+                  <Loader2 className="mobile-action-icon is-spinning" size={18} strokeWidth={2.4} aria-hidden="true" />
+                ) : saveState === 'saved' && !isDirty ? (
+                  <Check className="mobile-action-icon" size={18} strokeWidth={2.6} aria-hidden="true" />
+                ) : (
+                  <Save className="mobile-action-icon" size={18} strokeWidth={2.4} aria-hidden="true" />
+                )}
+                <span className="action-btn-label">Save draft</span>
               </button>
             </div>
           </div>
         </nav>
       </header>
+
+      {saveState === 'failed' && (
+        <div className="mobile-save-error-bar" role="alert">
+          <AlertTriangle size={16} strokeWidth={2.4} aria-hidden="true" />
+          <span>Save failed. Tap Save to retry.</span>
+        </div>
+      )}
 
       <div className="editor-page-body">
         <div className="editor-meta-row">
@@ -511,19 +683,79 @@ export function DraftEditor({
       </div>
 
       {isReadOnly && (
-        <aside aria-label="Read-only revision notice" className="recovery-banner" role="status">
+        <aside
+          aria-label="Read-only revision notice"
+          className={`recovery-banner read-only-banner${readOnlyExpanded ? ' is-expanded' : ''}`}
+          role="status"
+        >
           <div className="recovery-banner-content">
-            <div>
-              <h2 className="recovery-banner-heading">Read-only revision</h2>
-              <p>
+            <div className="read-only-banner-body">
+              <div className="read-only-banner-header">
+                <h2 className="recovery-banner-heading">
+                  Read-only revision
+                  <span className="read-only-status-pill"> ({draft.editorial_status})</span>
+                </h2>
+                <button
+                  aria-expanded={readOnlyExpanded}
+                  aria-label={readOnlyExpanded ? 'Collapse read-only notice' : 'Expand read-only notice'}
+                  className="read-only-toggle-btn"
+                  onClick={() => setReadOnlyExpanded((open) => !open)}
+                  type="button"
+                >
+                  {readOnlyExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+                </button>
+              </div>
+              <p className="read-only-banner-detail">
                 This revision is in <strong>{draft.editorial_status}</strong> status and cannot be edited.
-                {draft.editorial_status === 'PUBLISHED' && ' To make changes, start a new draft revision from the problem list.'}
+                {draft.editorial_status === 'PUBLISHED' && ' Start a new draft revision to make changes without altering the live snapshot.'}
                 {draft.editorial_status === 'ARCHIVED' && ' Archived problems can be republished by starting a new draft revision.'}
-                {draft.editorial_status === 'CHANGES_REQUESTED' && ' Review the requested changes and select "Address changes" from the problem list.'}
+                {draft.editorial_status === 'CHANGES_REQUESTED' && ' Review the requested changes and start a new draft revision to address them.'}
               </p>
             </div>
+            {canStartNewRevision && (
+              <div className="recovery-banner-actions">
+                <button
+                  className="primary-action read-only-start-draft-btn"
+                  disabled={startingRevision}
+                  onClick={() => { void handleStartRevision(); }}
+                  ref={startRevisionTriggerRef}
+                  type="button"
+                >
+                  {startingRevision ? 'Starting draft…' : startRevisionLabel}
+                </button>
+              </div>
+            )}
           </div>
         </aside>
+      )}
+
+      {startRevisionError && (
+        <>
+          <div className="modal-backdrop" onClick={closeStartRevisionError} />
+          <div
+            aria-describedby="start-revision-error-desc"
+            aria-labelledby="start-revision-error-title"
+            aria-modal="true"
+            className="modal-dialog modal-dialog-centered"
+            role="alertdialog"
+          >
+            <div aria-hidden="true" className="modal-error-icon-wrapper">
+              <X size={28} strokeWidth={2.5} />
+            </div>
+            <h2 id="start-revision-error-title">Could not start new draft</h2>
+            <p id="start-revision-error-desc">{startRevisionError}</p>
+            <div className="editorial-actions row-actions-centered">
+              <button
+                className="primary-action"
+                onClick={closeStartRevisionError}
+                ref={startRevisionErrorCloseRef}
+                type="button"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </>
       )}
 
       {recoveryAvailable && (
@@ -747,7 +979,7 @@ export function DraftEditor({
             </fieldset>
           </form>
 
-          <div className={`editor-section-wrap ${activeSection === 'review' ? 'is-active' : 'is-inactive'}`} id="review-publish">
+          <div className={`editor-section-wrap ${activeSection === 'review' ? 'is-active' : 'is-inactive'}`}>
             <EditorialReviewWorkspace
               dirty={isDirty}
               draft={draft}
@@ -786,6 +1018,7 @@ export function DraftEditor({
 
         <aside aria-label="Validation inspector" className="editor-right-rail">
           <ValidationPanel
+            autoFocusOnReport={autoFocusValidation}
             isDirty={isDirty}
             isValidating={validating}
             onSelectIssue={focusValidationTarget}
@@ -796,29 +1029,111 @@ export function DraftEditor({
         </aside>
       </div>
 
-      <nav aria-label="Mobile section navigation" className="editor-mobile-bottom-nav">
+      <div className="editor-mobile-dock">
+        {mobileValidationOpen && (
+          <div aria-label="Mobile draft validation" className="mobile-validation-drawer" role="region">
+            <ValidationPanel
+              autoFocusOnReport={autoFocusValidation}
+              isDirty={isDirty}
+              isValidating={validating}
+              onSelectIssue={(targetId) => {
+                setMobileValidationOpen(false);
+                focusValidationTarget(targetId);
+              }}
+              onValidate={handleValidate}
+              report={validationReport}
+              validationFailed={validationFailed}
+            />
+          </div>
+        )}
+
+        {mobileStepsOpen && (
+          <div aria-label="Jump to section" className="mobile-steps-popover" role="menu">
+            {SECTIONS.map((sec, idx) => (
+              <button
+                aria-current={sec.id === activeSection ? 'step' : undefined}
+                className={`mobile-step-option${sec.id === activeSection ? ' active' : ''}`}
+                key={sec.id}
+                onClick={() => {
+                  setMobileStepsOpen(false);
+                  handleSelectSection(sec.id);
+                }}
+                role="menuitem"
+                type="button"
+              >
+                {idx + 1}. {sec.shortLabel}
+              </button>
+            ))}
+          </div>
+        )}
+
         <button
-          aria-label={prevSection ? `Mục trước: ${prevSection.shortLabel}` : 'Mục trước'}
-          className="mobile-step-btn prev"
-          disabled={!prevSection}
-          onClick={() => prevSection && handleSelectSection(prevSection.id)}
+          aria-expanded={mobileValidationOpen}
+          className={`mobile-validation-bar${mobileValidationOpen ? ' active' : ''}`}
+          onClick={() => {
+            setMobileStepsOpen(false);
+            setMobileValidationOpen((open) => !open);
+          }}
           type="button"
         >
-          {prevSection ? `← ${prevSection.shortLabel}` : '←'}
+          <span className="mobile-validation-bar-left">
+            <ShieldCheck size={15} aria-hidden="true" />
+            <span className="mobile-validation-bar-title">Draft validation</span>
+            {validationReport ? (
+              <span className="mobile-validation-badges">
+                <span className="mv-badge mv-err" aria-label={`${validationReport.errors.length} errors`}>
+                  {validationReport.errors.length} <span aria-hidden="true">✖</span>
+                </span>
+                <span className="mv-badge mv-warn" aria-label={`${validationReport.warnings.length} warnings`}>
+                  {validationReport.warnings.length} <span aria-hidden="true">⚠</span>
+                </span>
+              </span>
+            ) : (
+              <span className="mobile-validation-pending">Not validated</span>
+            )}
+          </span>
+          {mobileValidationOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
         </button>
-        <div className="mobile-step-info">
-          <span className="mobile-step-text">Bước {activeIndex + 1}/6: {SECTIONS[activeIndex].shortLabel}</span>
-        </div>
-        <button
-          aria-label={nextSection ? `Mục tiếp theo: ${nextSection.shortLabel}` : 'Mục tiếp theo'}
-          className="mobile-step-btn next"
-          disabled={!nextSection}
-          onClick={() => nextSection && handleSelectSection(nextSection.id)}
-          type="button"
-        >
-          {nextSection ? `${nextSection.shortLabel} →` : '→'}
-        </button>
-      </nav>
+
+        <nav aria-label="Mobile section navigation" className="editor-mobile-bottom-nav">
+          <button
+            aria-label={prevSection ? `Mục trước: ${prevSection.shortLabel}` : 'Mục trước'}
+            className="mobile-step-btn prev"
+            disabled={!prevSection}
+            onClick={() => {
+              setMobileStepsOpen(false);
+              if (prevSection) handleSelectSection(prevSection.id);
+            }}
+            type="button"
+          >
+            ←
+          </button>
+          <button
+            aria-expanded={mobileStepsOpen}
+            className="mobile-step-picker-btn"
+            onClick={() => {
+              setMobileValidationOpen(false);
+              setMobileStepsOpen((open) => !open);
+            }}
+            type="button"
+          >
+            <span>{activeIndex + 1}/6: {SECTIONS[activeIndex].shortLabel}</span>
+            {mobileStepsOpen ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronUp size={14} aria-hidden="true" />}
+          </button>
+          <button
+            aria-label={nextSection ? `Mục tiếp theo: ${nextSection.shortLabel}` : 'Mục tiếp theo'}
+            className="mobile-step-btn next"
+            disabled={!nextSection}
+            onClick={() => {
+              setMobileStepsOpen(false);
+              if (nextSection) handleSelectSection(nextSection.id);
+            }}
+            type="button"
+          >
+            →
+          </button>
+        </nav>
+      </div>
 
       {pendingCurriculumChange && (
         <ConfirmResponseTypeModal

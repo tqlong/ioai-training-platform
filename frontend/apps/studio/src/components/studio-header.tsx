@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Check, Copy } from 'lucide-react';
+import { ArrowLeft, Check, Copy } from 'lucide-react';
 
 export function StudioHeader() {
   const pathname = usePathname();
@@ -62,12 +62,13 @@ export function StudioHeader() {
   if (isEditorPage) return null;
 
   return (
-    <header className="studio-header">
+    <header className={isPreviewPage ? 'studio-header studio-preview-header' : 'studio-header'}>
       <nav aria-label="Primary" className="studio-nav">
         <div className="studio-brand-container">
           {isPreviewPage && previewProblemId ? (
             <div className="editor-brand-group">
-              <Link href="/author/problems" className="studio-brand" onClick={closeMenu}>
+              <Link href="/author/problems" className="studio-brand" onClick={closeMenu} title="Back to IOAI Studio">
+                <ArrowLeft className="mobile-back-icon" size={20} strokeWidth={2.4} aria-hidden="true" />
                 <span className="studio-brand-title">IOAI Studio</span>
               </Link>
               <span className="editor-nav-sep" aria-hidden="true">/</span>

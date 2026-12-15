@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ValidationReport } from '@ioai/api-client';
 
-import { ValidationPanel } from '../src/components/validation-panel';
+import { issueTarget, ValidationPanel } from '../src/components/validation-panel';
 
 const report: ValidationReport = {
   revision_id: 'revision-1', revision_version: 2, publication_eligible: false,
@@ -84,5 +84,36 @@ it('renders unvalidated pending state when report is null', () => {
     render(<ValidationPanel report={null} />);
     expect(screen.getByText('Not validated yet')).toBeTruthy();
     expect(screen.getByText('Ready for inspection')).toBeTruthy();
+  });
+
+  it('focuses the first rendered error in section order and respects autoFocusOnReport=false', () => {
+    const orderedReport: ValidationReport = {
+      revision_id: 'rev-order',
+      revision_version: 1,
+      publication_eligible: false,
+      errors: [
+        { code: 'CURRICULUM_MISSING', section: 'CURRICULUM', field_path: 'metadata.stage', message: 'Complete metadata.', severity: 'ERROR' },
+        { code: 'REQUIRED_CONTENT_MISSING', section: 'CONTENT', field_path: 'content.title.en', message: 'Complete the English title.', severity: 'ERROR' },
+      ],
+      warnings: [],
+    };
+
+    const outsideButton = document.createElement('button');
+    document.body.append(outsideButton);
+    outsideButton.focus();
+
+    const { rerender } = render(<ValidationPanel autoFocusOnReport={false} report={orderedReport} />);
+    expect(document.activeElement).toBe(outsideButton);
+
+    rerender(<ValidationPanel autoFocusOnReport report={{ ...orderedReport }} />);
+    const contentLink = screen.getByRole('link', { name: /Complete the English title/ });
+    expect(document.activeElement).toBe(contentLink);
+    outsideButton.remove();
+  });
+
+  it('maps difficulty, primary competency, and topics to their curriculum field IDs', () => {
+    expect(issueTarget('CURRICULUM', 'metadata.difficulty')).toBe('field-metadata-difficulty');
+    expect(issueTarget('CURRICULUM', 'metadata.primary_competency')).toBe('field-metadata-primary-competency');
+    expect(issueTarget('CURRICULUM', 'metadata.topics')).toBe('field-metadata-topics');
   });
 });

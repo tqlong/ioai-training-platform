@@ -194,6 +194,7 @@ class AssessmentListItemResponse(BaseModel):
 class AssessmentListResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     items: list[AssessmentListItemResponse]
+    total: int
     next_offset: int | None = None
 
 
@@ -208,3 +209,83 @@ class AssessmentDetailResponse(BaseModel):
     scoring: dict[str, Any]
     latest_decision: dict[str, Any] | None = None
     decision_history: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class ProblemBundleItemPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str | None = None
+    source_problem_id: str | None = None
+    source_editorial_status: str | None = None
+    content: dict[str, Any] | None = None
+    metadata: dict[str, Any] | None = None
+    response: dict[str, Any] | None = None
+    scoring: dict[str, Any] | None = None
+
+
+class ExportProblemsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    problem_ids: list[str] | None = Field(default=None, max_length=200)
+    search: str | None = Field(default=None, min_length=1, max_length=128)
+    editorial_status: str | None = Field(default=None, max_length=64)
+
+
+class ProblemBundleResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str
+    exported_at: datetime
+    problems: list[ProblemBundleItemPayload]
+
+
+class ImportProblemsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str = Field(min_length=1, max_length=32)
+    dry_run: bool = True
+    problems: list[dict[str, Any]] = Field(min_length=1, max_length=200)
+
+
+class ImportItemErrorResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    field_path: str
+    message: str
+
+
+class ImportItemAssessmentResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    index: int = Field(ge=0)
+    title: dict[str, Any] | None = None
+    slug: str | None = None
+    task_type: str | None = None
+    stage: str | None = None
+    difficulty: str | None = None
+    status: str
+    importable: bool
+    errors: list[ImportItemErrorResponse]
+    validation_errors: list[ValidationIssueResponse]
+    validation_warnings: list[ValidationIssueResponse]
+    preview: dict[str, Any]
+
+
+class CreatedImportedDraftResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    index: int = Field(ge=0)
+    problem_id: str
+    revision_id: str
+    slug: str | None = None
+    title: dict[str, Any] | None = None
+
+
+class ImportProblemsResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str
+    dry_run: bool
+    items: list[ImportItemAssessmentResponse]
+    created: list[CreatedImportedDraftResponse]

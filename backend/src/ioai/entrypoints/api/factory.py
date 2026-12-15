@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from time import monotonic
 from uuid import uuid4
 
@@ -42,6 +42,11 @@ from ...application.problems.authoring import (
     PreviewDraft,
     SaveDraft,
     ValidateDraft,
+)
+from ...application.problems.bundles import (
+    BuildImportTemplate,
+    ExportProblemBundle,
+    ImportProblemBundle,
 )
 from ...application.problems.editorial import (
     ApproveRevision,
@@ -83,6 +88,8 @@ from .contracts.problems import (
     ArchiveProblemRequest,
     AssessmentDecisionRequest,
     EditorialCommandRequest,
+    ExportProblemsRequest,
+    ImportProblemsRequest,
     PreviewDraftRequest,
     PublishRevisionRequest,
     SaveDraftRequest,
@@ -158,6 +165,11 @@ def create_app(
         def draft_uow() -> SqlAlchemyDraftUnitOfWork:
             return SqlAlchemyDraftUnitOfWork(session_factory)
 
+        known_vocabulary = frozenset(
+            record.identity
+            for record in load_generated_vocabulary()
+            if record.status.value == "ACTIVE"
+        )
         resolved_author_problem_service = _DefaultAuthorProblemService(
             create=CreateDraft(
                 unit_of_work_factory=draft_uow,
@@ -205,6 +217,21 @@ def create_app(
                 id_generator=lambda: str(uuid4()),
                 clock=lambda: datetime.now(UTC),
             ),
+            build_import_template=BuildImportTemplate(
+                policy=Release0AvailabilityPolicy(),
+                clock=lambda: datetime.now(UTC),
+            ),
+            export_bundle=ExportProblemBundle(
+                unit_of_work_factory=draft_uow,
+                clock=lambda: datetime.now(UTC),
+            ),
+            import_bundle=ImportProblemBundle(
+                unit_of_work_factory=draft_uow,
+                policy=Release0AvailabilityPolicy(),
+                known_vocabulary=known_vocabulary,
+                id_generator=lambda: str(uuid4()),
+                clock=lambda: datetime.now(UTC),
+            ),
             event_sink=resolved_event_sink,
             environment=resolved_settings.environment,
         )
@@ -214,6 +241,8 @@ def create_app(
             session_factory,
             event_sink=resolved_event_sink,
             environment=resolved_settings.environment,
+            feedback_rate_limit=resolved_settings.feedback_rate_limit,
+            feedback_rate_window_seconds=resolved_settings.feedback_rate_window_seconds,
         )
     if resolved_manual_assessment_service is None:
         resolved_manual_assessment_service = _DefaultManualAssessmentService(
@@ -294,9 +323,15 @@ class _DefaultPublicProblemService:
         *,
         event_sink: EventSink,
         environment: str,
+        feedback_rate_limit: int = 30,
+        feedback_rate_window_seconds: int = 600,
     ) -> None:
         self._session_factory = session_factory
-        self._feedback_throttle = FixedWindowFeedbackThrottle(lambda: datetime.now(UTC))
+        self._feedback_throttle = FixedWindowFeedbackThrottle(
+            lambda: datetime.now(UTC),
+            limit=feedback_rate_limit,
+            window=timedelta(seconds=feedback_rate_window_seconds),
+        )
         self._event_sink = event_sink
         self._environment = environment
 
@@ -421,6 +456,9 @@ class _DefaultAuthorProblemService:
         publish: PublishRevision,
         start_revision: StartSuccessorDraft,
         archive: ArchiveProblem,
+        build_import_template: BuildImportTemplate,
+        export_bundle: ExportProblemBundle,
+        import_bundle: ImportProblemBundle,
         event_sink: EventSink,
         environment: str,
     ):
@@ -440,6 +478,9 @@ class _DefaultAuthorProblemService:
         self._publish = publish
         self._start_revision = start_revision
         self._archive = archive
+        self._build_import_template = build_import_template
+        self._export_bundle = export_bundle
+        self._import_bundle = import_bundle
         self._event_sink = event_sink
         self._environment = environment
 
@@ -567,6 +608,28 @@ class _DefaultAuthorProblemService:
             note=request.note,
             actor=ActorContext(request.actor_context),
             operation_id=request.operation_id,
+        )
+
+    def import_template(self):
+        return self._build_import_template()
+
+    def export_bundle(self, request: ExportProblemsRequest):
+        editorial_status = (
+            EditorialStatus(request.editorial_status)
+            if request.editorial_status
+            else None
+        )
+        return self._export_bundle(
+            problem_ids=request.problem_ids,
+            search=request.search,
+            status=editorial_status,
+        )
+
+    def import_bundle(self, request: ImportProblemsRequest):
+        return self._import_bundle(
+            schema_version=request.schema_version,
+            dry_run=request.dry_run,
+            problems=request.problems,
         )
 
 

@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Collection, Sequence
 from dataclasses import replace
 from datetime import datetime
 from types import TracebackType
 from typing import Self
 
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import delete, exists, func, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from ioai.application.problems.assessment import AssessmentUnitOfWork
@@ -158,23 +159,38 @@ class SqlAlchemyManualAssessmentRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def list_records(
-        self, *, status: str, problem: str | None, limit: int, offset: int
-    ) -> tuple[AssessmentRecord, ...]:
+    def _filtered_statement(self, *, status: str, problem: str | None):
         statement = select(LearnerAttemptModel)
+        has_decision = exists(
+            select(AssessmentDecisionModel.decision_id).where(
+                AssessmentDecisionModel.attempt_id == LearnerAttemptModel.attempt_id
+            )
+        )
         if status == "PENDING":
             statement = statement.where(
                 LearnerAttemptModel.outcome == LearnerOutcome.PENDING_ASSESSMENT.value
             )
         elif status == "ASSESSED":
+            statement = statement.where(has_decision)
+        elif status == "ALL":
             statement = statement.where(
-                LearnerAttemptModel.outcome == LearnerOutcome.ACCEPTED_RESULT.value
+                or_(
+                    LearnerAttemptModel.outcome
+                    == LearnerOutcome.PENDING_ASSESSMENT.value,
+                    has_decision,
+                )
             )
         if problem:
             statement = statement.join(
                 PublishedSnapshotModel,
                 PublishedSnapshotModel.snapshot_id == LearnerAttemptModel.snapshot_id,
             ).where(PublishedSnapshotModel.slug == problem)
+        return statement
+
+    def list_records(
+        self, *, status: str, problem: str | None, limit: int, offset: int
+    ) -> tuple[AssessmentRecord, ...]:
+        statement = self._filtered_statement(status=status, problem=problem)
         rows = self._session.scalars(
             statement.order_by(
                 LearnerAttemptModel.submitted_at.asc(), LearnerAttemptModel.attempt_id
@@ -183,6 +199,13 @@ class SqlAlchemyManualAssessmentRepository:
             .limit(limit)
         ).all()
         return tuple(self._record(row) for row in rows)
+
+    def count_records(self, *, status: str, problem: str | None) -> int:
+        statement = self._filtered_statement(status=status, problem=problem)
+        count = self._session.scalar(
+            select(func.count()).select_from(statement.subquery())
+        )
+        return int(count or 0)
 
     def get_record(
         self, attempt_id: str, *, lock: bool = False
@@ -230,7 +253,7 @@ class SqlAlchemyManualAssessmentRepository:
     def _record(self, row: LearnerAttemptModel) -> AssessmentRecord:
         snapshot = self._session.get(PublishedSnapshotModel, row.snapshot_id)
         if snapshot is None:
-            raise RuntimeError("assessment snapshot is missing")
+            raise RuntimeError("Assessment snapshot is missing")
         decision_rows = tuple(
             self._session.scalars(
                 select(AssessmentDecisionModel)
@@ -282,7 +305,7 @@ class SqlAlchemyManualAssessmentUnitOfWork(ManualAssessmentUnitOfWork):
     @property
     def assessments(self) -> SqlAlchemyManualAssessmentRepository:
         if self._assessments is None:
-            raise RuntimeError("unit of work must be entered before repository access")
+            raise RuntimeError("Unit of work must be entered before repository access")
         return self._assessments
 
     def __enter__(self) -> Self:
@@ -311,13 +334,13 @@ class SqlAlchemyAssessmentUnitOfWork(AssessmentUnitOfWork):
     @property
     def published(self) -> PublishedProblemReader:
         if self._published is None:
-            raise RuntimeError("unit of work must be entered before reader access")
+            raise RuntimeError("Unit of work must be entered before reader access")
         return self._published
 
     @property
     def records(self) -> SqlAlchemyLearnerRecordRepository:
         if self._records is None:
-            raise RuntimeError("unit of work must be entered before repository access")
+            raise RuntimeError("Unit of work must be entered before repository access")
         return self._records
 
     def __enter__(self) -> Self:
@@ -624,7 +647,9 @@ class SqlAlchemyDraftRepository:
             )
         )
         self._session.add(_revision_model(revision, created_at, created_at))
+        self._session.flush()
         _replace_associations(self._session, revision)
+        self._session.flush()
 
     def get(self, revision_id: RevisionId) -> ProblemRevision:
         row = self._session.get(ProblemRevisionModel, revision_id.value)
@@ -737,6 +762,58 @@ class SqlAlchemyDraftRepository:
             "publication_eligible": report.publication_eligible,
         }
 
+    def existing_slugs(self, slugs: Collection[str]) -> frozenset[str]:
+        normalized = {slug for slug in slugs if slug}
+        if not normalized:
+            return frozenset()
+        draft_slugs = set(
+            self._session.scalars(
+                select(ProblemModel.slug).where(ProblemModel.slug.in_(normalized))
+            )
+        )
+        published_slugs = set(
+            self._session.scalars(
+                select(PublishedSnapshotModel.slug).where(
+                    PublishedSnapshotModel.slug.in_(normalized)
+                )
+            )
+        )
+        return frozenset(slug for slug in (draft_slugs | published_slugs) if slug)
+
+    def get_many_current(
+        self, problem_ids: Sequence[ProblemId]
+    ) -> tuple[ProblemRevision, ...]:
+        if not problem_ids:
+            return ()
+        id_values = [item.value for item in problem_ids]
+        problems = {
+            row.problem_id: row
+            for row in self._session.scalars(
+                select(ProblemModel).where(ProblemModel.problem_id.in_(id_values))
+            )
+        }
+        if not problems:
+            return ()
+        revisions_by_problem: dict[str, ProblemRevisionModel] = {}
+        rows = self._session.scalars(
+            select(ProblemRevisionModel)
+            .where(ProblemRevisionModel.problem_id.in_(list(problems)))
+            .order_by(
+                ProblemRevisionModel.problem_id,
+                ProblemRevisionModel.revision_number.desc(),
+            )
+        )
+        for row in rows:
+            if row.problem_id not in revisions_by_problem:
+                revisions_by_problem[row.problem_id] = row
+        results: list[ProblemRevision] = []
+        for problem_id in id_values:
+            problem = problems.get(problem_id)
+            row = revisions_by_problem.get(problem_id)
+            if problem is not None and row is not None:
+                results.append(_revision_domain(problem, row))
+        return tuple(results)
+
 
 class SqlAlchemyEditorialRepository:
     def __init__(self, session: Session) -> None:
@@ -839,7 +916,7 @@ class SqlAlchemyEditorialRepository:
         if existing_operation is not None:
             if existing_operation.request_digest != request_digest:
                 raise IdempotencyConflictError(
-                    "successor operation key was reused for different intent"
+                    "Successor operation key was reused for different intent"
                 )
             existing = self._session.get(
                 ProblemRevisionModel, existing_operation.result_reference
@@ -877,7 +954,7 @@ class SqlAlchemyEditorialRepository:
         )
         if existing_draft is not None:
             raise SuccessorRevisionError(
-                "this problem already has an editable draft revision"
+                "This problem already has an editable draft revision"
             )
         next_number = self._session.scalar(
             select(func.max(ProblemRevisionModel.revision_number)).where(
@@ -932,11 +1009,11 @@ class SqlAlchemyPublicationRepository:
             return None
         if record.request_digest != request_digest:
             raise IdempotencyConflictError(
-                "publication key was reused for different intent"
+                "Publication key was reused for different intent"
             )
         row = self._session.get(PublishedSnapshotModel, record.result_reference)
         if row is None:
-            raise RuntimeError("publication idempotency result is missing")
+            raise RuntimeError("Publication idempotency result is missing")
         return _snapshot_domain(row)
 
     def publish(
@@ -982,7 +1059,7 @@ class SqlAlchemyPublicationRepository:
             )
         )
         if slug_owner is not None:
-            raise SlugConflictError("the stable slug belongs to another problem")
+            raise SlugConflictError("The stable slug belongs to another problem")
         row = PublishedSnapshotModel(
             snapshot_id=snapshot.snapshot_id,
             problem_id=snapshot.problem_id.value,
@@ -1084,19 +1161,19 @@ class SqlAlchemyDraftUnitOfWork:
     @property
     def drafts(self) -> DraftRepository:
         if self._drafts is None:
-            raise RuntimeError("unit of work must be entered before repository access")
+            raise RuntimeError("Unit of work must be entered before repository access")
         return self._drafts
 
     @property
     def editorial(self) -> EditorialRepository:
         if self._editorial is None:
-            raise RuntimeError("unit of work must be entered before repository access")
+            raise RuntimeError("Unit of work must be entered before repository access")
         return self._editorial
 
     @property
     def publication(self) -> PublicationRepository:
         if self._publication is None:
-            raise RuntimeError("unit of work must be entered before repository access")
+            raise RuntimeError("Unit of work must be entered before repository access")
         return self._publication
 
     def __enter__(self) -> Self:
@@ -1239,7 +1316,7 @@ def _replace_associations(session: Session, revision: ProblemRevision) -> None:
             "response"
         ]
         if response_payload is None:
-            raise RuntimeError("response encoding unexpectedly returned no payload")
+            raise RuntimeError("Response encoding unexpectedly returned no payload")
         session.add(
             ResponseConfigurationModel(
                 revision_id=revision_id,
@@ -1254,7 +1331,7 @@ def _replace_associations(session: Session, revision: ProblemRevision) -> None:
         if not isinstance(scoring_payload, dict) or not isinstance(
             scoring_payload.get("components"), list
         ):
-            raise RuntimeError("scoring encoding unexpectedly returned no components")
+            raise RuntimeError("Scoring encoding unexpectedly returned no components")
         encoded_components = scoring_payload["components"]
         session.add_all(
             ScoringComponentModel(

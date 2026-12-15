@@ -52,6 +52,8 @@ class RecordProblemFeedback:
         self._throttle = throttle
 
     def __call__(self, command: SubmitFeedbackCommand) -> ProblemFeedback:
+        if not self._throttle.allow(command.abuse_token):
+            raise PermissionError("anonymous feedback rate limit exceeded")
         digest = _feedback_digest(command)
         with self._unit_of_work_factory() as work:
             snapshot = work.published.get_current_by_slug(command.slug)
@@ -64,8 +66,6 @@ class RecordProblemFeedback:
                 if replay.request_digest != digest:
                     raise IdempotencyConflictError("feedback key was reused")
                 return replay
-            if not self._throttle.allow(command.abuse_token):
-                raise PermissionError("anonymous feedback rate limit exceeded")
             feedback = ProblemFeedback(
                 self._id_generator(),
                 snapshot.snapshot_id,
@@ -85,7 +85,7 @@ class FixedWindowFeedbackThrottle:
     def __init__(
         self,
         clock: Callable[[], datetime],
-        limit: int = 5,
+        limit: int = 30,
         window: timedelta = timedelta(minutes=10),
         maximum_tokens: int = 10_000,
     ) -> None:

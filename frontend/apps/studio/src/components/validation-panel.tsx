@@ -25,6 +25,9 @@ export const issueTarget = (section: string, path: string): string => {
     'scoring.pass_threshold': 'field-scoring-pass-threshold',
     'metadata.expected_minutes': 'field-metadata-expected-minutes',
     'metadata.stage': 'field-metadata-pathway-stage',
+    'metadata.difficulty': 'field-metadata-difficulty',
+    'metadata.primary_competency': 'field-metadata-primary-competency',
+    'metadata.topics': 'field-metadata-topics',
     'metadata.task_type': 'field-metadata-task-type',
     'metadata.resources.compute_tier': 'field-metadata-compute-tier',
     'metadata.resources.runtime_class': 'field-metadata-runtime-class',
@@ -55,6 +58,7 @@ export function ValidationPanel({
   isValidating = false,
   isDirty = false,
   validationFailed = false,
+  autoFocusOnReport = true,
 }: {
   report: ValidationReport | null;
   onValidate?: () => void;
@@ -62,6 +66,7 @@ export function ValidationPanel({
   isValidating?: boolean;
   isDirty?: boolean;
   validationFailed?: boolean;
+  autoFocusOnReport?: boolean;
 }) {
   const firstBlocker = useRef<HTMLAnchorElement>(null);
   const [severityFilter, setSeverityFilter] = useState<'ALL' | 'ERROR' | 'WARNING'>('ALL');
@@ -75,12 +80,14 @@ export function ValidationPanel({
       element.classList.add('field-has-error');
       return [element];
     });
-    firstBlocker.current?.focus();
+    if (autoFocusOnReport) {
+      firstBlocker.current?.focus();
+    }
     return () => marked.forEach((element) => {
       element.removeAttribute('aria-invalid');
       element.classList.remove('field-has-error');
     });
-  }, [report]);
+  }, [report, autoFocusOnReport]);
 
   if (!report) {
     return (
@@ -125,6 +132,8 @@ export function ValidationPanel({
   const totalErrors = report.errors.length;
   const totalWarnings = report.warnings.length;
   const totalIssues = totalErrors + totalWarnings;
+  const firstRenderedError = sections
+    .flatMap((section) => report.errors.filter((issue) => issue.section === section))[0];
 
   return (
     <aside aria-labelledby="validation-heading" className="validation-panel">
@@ -215,7 +224,7 @@ export function ValidationPanel({
                   {errors.length > 0 && (
                     <IssueGroup
                       firstBlocker={firstBlocker}
-                      firstError={report.errors[0]}
+                      firstError={firstRenderedError}
                       heading={`Errors (${errors.length})`}
                       issues={errors}
                       onSelectIssue={onSelectIssue}
@@ -225,7 +234,7 @@ export function ValidationPanel({
                   {warnings.length > 0 && (
                     <IssueGroup
                       firstBlocker={firstBlocker}
-                      firstError={report.errors[0]}
+                      firstError={firstRenderedError}
                       heading={`Warnings (${warnings.length})`}
                       issues={warnings}
                       onSelectIssue={onSelectIssue}

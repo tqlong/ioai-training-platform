@@ -29,6 +29,14 @@ export type PublicProblemRecommendation = components['schemas']['PublicProblemRe
 export type AssessmentList = components['schemas']['AssessmentListResponse'];
 export type AssessmentDetail = components['schemas']['AssessmentDetailResponse'];
 export type AssessmentDecisionRequest = components['schemas']['AssessmentDecisionRequest'];
+export type ProblemBundle = components['schemas']['ProblemBundleResponse'];
+export type ProblemBundleItem = components['schemas']['ProblemBundleItemPayload'];
+export type ExportProblemsRequest = components['schemas']['ExportProblemsRequest'];
+export type ImportProblemsRequest = components['schemas']['ImportProblemsRequest'];
+export type ImportProblemsResponse = components['schemas']['ImportProblemsResponse'];
+export type ImportItemAssessment = components['schemas']['ImportItemAssessmentResponse'];
+export type ImportItemError = components['schemas']['ImportItemErrorResponse'];
+export type CreatedImportedDraft = components['schemas']['CreatedImportedDraftResponse'];
 export type EditorialAction = 'submit-review' | 'request-changes' | 'approve';
 
 type PublicVocabularyApiQuery =
@@ -160,6 +168,9 @@ export type ApiClient = {
   listAuthorAssessments: (query?: AuthorAssessmentQuery) => Promise<AssessmentList>;
   getAuthorAssessment: (attemptId: string) => Promise<AssessmentDetail>;
   decideAuthorAssessment: (attemptId: string, request: AssessmentDecisionRequest) => Promise<AssessmentDetail>;
+  getAuthorImportTemplate: () => Promise<ProblemBundle>;
+  exportAuthorProblems: (request: ExportProblemsRequest) => Promise<ProblemBundle>;
+  importAuthorProblems: (request: ImportProblemsRequest) => Promise<ImportProblemsResponse>;
 };
 
 export const createApiClient = ({
@@ -354,6 +365,23 @@ export const createApiClient = ({
     },
     async decideAuthorAssessment(attemptId, request) {
       return apiRequest<AssessmentDetail>(`${normalizedBaseUrl}/author/assessments/${encodeURIComponent(attemptId)}/decisions`, { method: 'POST', body: JSON.stringify(request) });
+    },
+    async getAuthorImportTemplate() {
+      return apiRequest<ProblemBundle>(`${normalizedBaseUrl}/author/problems/import-template`, {
+        cache: 'no-store',
+      });
+    },
+    async exportAuthorProblems(request) {
+      return apiRequest<ProblemBundle>(`${normalizedBaseUrl}/author/problems/export`, {
+        method: 'POST',
+        body: JSON.stringify(request),
+      });
+    },
+    async importAuthorProblems(request) {
+      return apiRequest<ImportProblemsResponse>(`${normalizedBaseUrl}/author/problems/import`, {
+        method: 'POST',
+        body: JSON.stringify(request),
+      });
     },
   };
 };

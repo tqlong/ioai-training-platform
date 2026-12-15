@@ -31,6 +31,7 @@ type ProblemDiscoveryProps = {
   resultCount: number;
   items: PublicProblemList['items'];
   starter?: StarterRecommendation;
+  onClearFilters?: () => void;
 };
 
 export function ProblemDiscovery({
@@ -39,6 +40,7 @@ export function ProblemDiscovery({
   resultCount,
   items,
   starter,
+  onClearFilters = () => { window.location.assign('/problems'); },
 }: ProblemDiscoveryProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [progress, setProgress] = useState<LearnerProgress['problems']>({});
@@ -46,10 +48,13 @@ export function ProblemDiscovery({
   const [selectedTopic, setSelectedTopic] = useState(query.topic ?? '');
   const [topicDropdownOpen, setTopicDropdownOpen] = useState(false);
   const [topicSearch, setTopicSearch] = useState('');
+  const [activeTopicIndex, setActiveTopicIndex] = useState(-1);
   const openFiltersButton = useRef<HTMLButtonElement>(null);
   const firstFilter = useRef<HTMLInputElement>(null);
   const moreFiltersRef = useRef<HTMLDetailsElement>(null);
   const topicPickerRef = useRef<HTMLDivElement>(null);
+  const suppressSubmitUntil = useRef(0);
+  const topicInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setSelectedTopic(query.topic ?? '');
@@ -103,7 +108,13 @@ export function ProblemDiscovery({
   };
 
   useEffect(() => {
-    if (filtersOpen) firstFilter.current?.focus();
+    if (!filtersOpen) return;
+    firstFilter.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [filtersOpen]);
   useEffect(() => {
     const adapter = browserProgressAdapter();
@@ -141,6 +152,74 @@ export function ProblemDiscovery({
     return topic.code.toLowerCase().includes(term) || topic.label.toLowerCase().includes(term) || path.includes(term);
   });
 
+  const topicOptions = [
+    { code: '', label: 'All topics' },
+    ...filteredTopics.map((topic) => ({
+      code: topic.code,
+      label: topicPath(topic, vocabulary.topics),
+    })),
+  ];
+
+  const selectTopic = (code: string) => {
+    setSelectedTopic(code);
+    setTopicSearch('');
+    setTopicDropdownOpen(false);
+    setActiveTopicIndex(-1);
+    topicInputRef.current?.focus();
+  };
+
+  const handleTopicKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!topicDropdownOpen) {
+        setTopicSearch('');
+        setTopicDropdownOpen(true);
+        setActiveTopicIndex(0);
+      } else {
+        setActiveTopicIndex((prev) =>
+          topicOptions.length ? (prev + 1) % topicOptions.length : -1,
+        );
+      }
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!topicDropdownOpen) {
+        setTopicSearch('');
+        setTopicDropdownOpen(true);
+        setActiveTopicIndex(topicOptions.length - 1);
+      } else {
+        setActiveTopicIndex((prev) =>
+          topicOptions.length ? (prev <= 0 ? topicOptions.length - 1 : prev - 1) : -1,
+        );
+      }
+      return;
+    }
+    if (event.key === 'Enter' && topicDropdownOpen && activeTopicIndex >= 0) {
+      const chosen = topicOptions[activeTopicIndex];
+      if (chosen) {
+        event.preventDefault();
+        selectTopic(chosen.code);
+      }
+      return;
+    }
+    if (event.key === 'Escape' && topicDropdownOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      setTopicDropdownOpen(false);
+      setActiveTopicIndex(-1);
+      topicInputRef.current?.focus();
+    }
+  };
+
+  useEffect(() => {
+    if (!topicDropdownOpen || activeTopicIndex < 0) return;
+    const activeEl = topicPickerRef.current?.querySelector<HTMLElement>(
+      `#topic-option-${activeTopicIndex}`,
+    );
+    activeEl?.scrollIntoView?.({ block: 'nearest' });
+  }, [topicDropdownOpen, activeTopicIndex]);
+
   return (
     <section className="problem-library" aria-labelledby="problems-heading">
       <div className="library-heading">
@@ -149,7 +228,6 @@ export function ProblemDiscovery({
           <h1 id="problems-heading">Problems</h1>
           <p>Choose your stage, find focused practice, and keep moving.</p>
         </div>
-        <p className="result-count" aria-live="polite">{resultCount} problems</p>
       </div>
 
       <div className="stage-selector" role="group" aria-label="Choose pathway stage">
@@ -189,6 +267,13 @@ export function ProblemDiscovery({
         ref={openFiltersButton}
         aria-expanded={filtersOpen}
         aria-controls="problem-filters"
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            suppressSubmitUntil.current = Date.now() + 250;
+            setFiltersOpen(true);
+          }
+        }}
         onClick={() => setFiltersOpen(true)}
       >Open filters</button>
       <form
@@ -198,6 +283,11 @@ export function ProblemDiscovery({
         aria-modal={filtersOpen ? 'true' : undefined}
         aria-labelledby={filtersOpen ? 'filter-sheet-title' : undefined}
         onKeyDown={handleSheetKeyDown}
+        onSubmit={(event) => {
+          if (Date.now() < suppressSubmitUntil.current) {
+            event.preventDefault();
+          }
+        }}
         action="/problems"
         method="get"
       >
@@ -220,32 +310,50 @@ export function ProblemDiscovery({
             placeholder="Titles, objectives, topics…"
           />
         </label>
-        <div className="topic-picker-container" ref={topicPickerRef}>
+        <div
+          className="topic-picker-container"
+          ref={topicPickerRef}
+          onBlur={(event) => {
+            if (!topicPickerRef.current?.contains(event.relatedTarget as Node | null)) {
+              setTopicDropdownOpen(false);
+              setActiveTopicIndex(-1);
+            }
+          }}
+        >
           <label htmlFor="topic-select">
             <span>Topic</span>
           </label>
           <div className="topic-input-wrap">
             <input
+              ref={topicInputRef}
               id="topic-select"
               name="topic"
               role="combobox"
+              aria-autocomplete="list"
+              aria-controls="topic-dropdown-listbox"
               aria-expanded={topicDropdownOpen}
               aria-haspopup="listbox"
+              aria-activedescendant={
+                topicDropdownOpen && activeTopicIndex >= 0
+                  ? `topic-option-${activeTopicIndex}`
+                  : undefined
+              }
               value={selectedTopic}
               onChange={(e) => {
                 setSelectedTopic(e.target.value);
                 setTopicSearch(e.target.value);
                 setTopicDropdownOpen(true);
+                setActiveTopicIndex(-1);
               }}
               onClick={() => {
                 setTopicSearch('');
                 setTopicDropdownOpen(true);
+                setActiveTopicIndex(-1);
               }}
               onFocus={(e) => {
                 e.target.select();
-                setTopicSearch('');
-                setTopicDropdownOpen(true);
               }}
+              onKeyDown={handleTopicKeyDown}
               placeholder="Search topic hierarchy"
               autoComplete="off"
             />
@@ -257,6 +365,8 @@ export function ProblemDiscovery({
                 onClick={() => {
                   setSelectedTopic('');
                   setTopicSearch('');
+                  setActiveTopicIndex(-1);
+                  topicInputRef.current?.focus();
                 }}
               >
                 ×
@@ -264,44 +374,40 @@ export function ProblemDiscovery({
             ) : null}
           </div>
           {topicDropdownOpen ? (
-            <div className="topic-picker-dropdown" role="dialog" aria-label="Topic hierarchy">
-              <div className="topic-dropdown-search">
-                <input
-                  type="search"
-                  placeholder="Filter topics…"
-                  value={topicSearch}
-                  onChange={(e) => setTopicSearch(e.target.value)}
-                  autoFocus
-                />
-              </div>
-              <div className="topic-dropdown-list" role="listbox">
-                <button
-                  type="button"
-                  className={!selectedTopic ? 'topic-item active' : 'topic-item'}
-                  onClick={() => {
-                    setSelectedTopic('');
-                    setTopicSearch('');
-                    setTopicDropdownOpen(false);
-                  }}
-                >
-                  All topics
-                </button>
-                {filteredTopics.map((topic) => {
-                  const path = topicPath(topic, vocabulary.topics);
-                  const isSelected = selectedTopic === topic.code;
+            <div className="topic-picker-dropdown">
+              <div
+                id="topic-dropdown-listbox"
+                className="topic-dropdown-list"
+                role="listbox"
+                aria-label="Topic hierarchy"
+              >
+                {topicOptions.map((opt, index) => {
+                  const isSelected = selectedTopic === opt.code;
+                  const isHighlighted = index === activeTopicIndex;
+                  const classes = [
+                    'topic-item',
+                    isSelected ? 'active' : '',
+                    isHighlighted ? 'highlighted' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
                   return (
                     <button
-                      key={topic.code}
+                      key={opt.code || '__all__'}
+                      id={`topic-option-${index}`}
+                      role="option"
+                      aria-selected={isSelected}
                       type="button"
-                      className={isSelected ? 'topic-item active' : 'topic-item'}
-                      onClick={() => {
-                        setSelectedTopic(topic.code);
-                        setTopicSearch('');
-                        setTopicDropdownOpen(false);
-                      }}
+                      tabIndex={-1}
+                      className={classes}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() => setActiveTopicIndex(index)}
+                      onClick={() => selectTopic(opt.code)}
                     >
-                      <span>{path}</span>
-                      {isSelected ? <span className="check" aria-hidden="true">✓</span> : null}
+                      <span>{opt.label}</span>
+                      {opt.code && isSelected ? (
+                        <span className="check" aria-hidden="true">✓</span>
+                      ) : null}
                     </button>
                   );
                 })}
@@ -316,7 +422,7 @@ export function ProblemDiscovery({
             {vocabulary.difficulties.map(option)}
           </select>
         </label>
-        <label>
+        <label className="type-field">
           <span>Type</span>
           <select name="task_type" defaultValue={query.taskType ?? ''}>
             <option value="">All types</option>
@@ -388,8 +494,8 @@ export function ProblemDiscovery({
           />
           <span>Include subtopics</span>
         </label>
-        <button className="apply-filters" type="submit">Show {resultCount} problems</button>
-        <a className="clear-filters" href="/problems">Clear filters</a>
+        <button className="apply-filters" type="submit">Apply filters</button>
+        <button className="clear-filters" type="button" onClick={onClearFilters}>Clear filters</button>
       </form>
 
       <ul className="active-filters" aria-label="Active filters">
@@ -416,6 +522,9 @@ export function ProblemDiscovery({
       <div className="results-placeholder" aria-label="Published problem results">
         {items.length ? (
           <>
+            <p className="results-summary" aria-live="polite">
+              {resultCount === 1 ? '1 problem found' : `${resultCount} problems found`}
+            </p>
             <ProblemResultsTable
               items={items}
               labels={labels}
@@ -473,7 +582,7 @@ export function ProblemDiscovery({
             <p>Active filters: {activeFilters.length
               ? activeFilters.map(([key, value]) => `${filterName(key)}: ${value}`).join('; ')
               : 'none'}.</p>
-            <a className="apply-filters" href="/problems">Clear filters</a>
+            <button className="apply-filters" type="button" onClick={onClearFilters}>Clear filters</button>
           </div>
         )}
       </div>

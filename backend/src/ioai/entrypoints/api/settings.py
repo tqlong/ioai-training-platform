@@ -21,6 +21,8 @@ class ApiSettings:
     request_id_header: str = "x-request-id"
     environment: str = "development"
     allowed_origins: tuple[str, ...] = DEFAULT_ALLOWED_ORIGINS
+    feedback_rate_limit: int = 30
+    feedback_rate_window_seconds: int = 600
 
     def __post_init__(self) -> None:
         if not self.allowed_origins:
@@ -34,6 +36,10 @@ class ApiSettings:
             raise ValueError("environment must be a bounded deployment label")
         if len(self.environment) > 32:
             raise ValueError("environment must be a bounded deployment label")
+        if self.feedback_rate_limit < 1:
+            raise ValueError("feedback rate limit must be a positive integer")
+        if self.feedback_rate_window_seconds < 1:
+            raise ValueError("feedback rate window must be a positive integer")
 
     @classmethod
     def from_env(cls) -> "ApiSettings":
@@ -57,4 +63,13 @@ class ApiSettings:
             ),
             environment=os.getenv("IOAI_ENVIRONMENT", cls.environment),
             allowed_origins=allowed_origins,
+            feedback_rate_limit=int(
+                os.getenv("IOAI_FEEDBACK_RATE_LIMIT", str(cls.feedback_rate_limit))
+            ),
+            feedback_rate_window_seconds=int(
+                os.getenv(
+                    "IOAI_FEEDBACK_RATE_WINDOW_SECONDS",
+                    str(cls.feedback_rate_window_seconds),
+                )
+            ),
         )

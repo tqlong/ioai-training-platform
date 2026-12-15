@@ -25,6 +25,11 @@ it('keeps feedback labeled, bounded, retryable, and returns focus on close', asy
   expect(await screen.findByText('Thank you. Your feedback was recorded.')).toBeInTheDocument();
   expect(feedback.mock.calls[0][1].feedback_key).toBe('feedback-key');
   expect(feedback.mock.calls[1][1].feedback_key).toBe('feedback-key');
+  expect(screen.getByRole('button', { name: 'Feedback sent' })).toBeDisabled();
+  expect(screen.getByRole('combobox', { name: 'Category' })).toBeDisabled();
+  expect(screen.getByRole('textbox', { name: 'Message' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Feedback sent' }));
+  expect(feedback).toHaveBeenCalledTimes(2);
   fireEvent.click(screen.getByRole('button', { name: 'Close feedback' }));
   await waitFor(() => expect(open).toHaveFocus());
 });

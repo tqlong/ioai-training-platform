@@ -7,6 +7,7 @@ from ioai.application.problems.errors import (
     PublishedProblemNotFoundError,
 )
 from ioai.application.problems.feedback import (
+    FixedWindowFeedbackThrottle,
     RecordProblemFeedback,
     SubmitFeedbackCommand,
 )
@@ -101,7 +102,24 @@ def test_records_bounded_snapshot_feedback_and_replays_same_intent() -> None:
     assert first.message == "There is a typo."
     assert first.snapshot_id == "snapshot-1"
     assert len(work.records.feedback) == 1
-    assert throttle.tokens == ["anonymous-scope"]
+    assert throttle.tokens == ["anonymous-scope", "anonymous-scope"]
+
+
+def test_rate_limits_replayed_feedback_before_opening_storage() -> None:
+    use_case, work, throttle = feedback_use_case()
+    command = SubmitFeedbackCommand(
+        "metrics",
+        "key-1",
+        FeedbackCategory.TYPO,
+        "There is a typo.",
+        "anonymous-scope",
+    )
+    use_case(command)
+    throttle.allowed = False
+
+    with pytest.raises(PermissionError, match="rate"):
+        use_case(command)
+    assert len(work.records.feedback) == 1
 
 
 def test_rejects_conflict_limit_and_unpublished_target_without_writes() -> None:
@@ -140,3 +158,10 @@ def test_rejects_invalid_message_before_storage(message: str) -> None:
         SubmitFeedbackCommand(
             "metrics", "key", FeedbackCategory.CONTENT_ISSUE, message, "scope"
         )
+
+
+def test_default_feedback_throttle_allows_30_and_blocks_31st() -> None:
+    throttle = FixedWindowFeedbackThrottle(lambda: NOW)
+    for _ in range(30):
+        assert throttle.allow("shared-ip") is True
+    assert throttle.allow("shared-ip") is False

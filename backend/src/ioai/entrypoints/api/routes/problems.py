@@ -5,6 +5,12 @@ from typing import Protocol
 from fastapi import APIRouter, HTTPException, Query, status
 
 from ioai.application.problems.authoring import AuthorDraftListItem, PreviewResult
+from ioai.application.problems.bundles import (
+    BundleImportValidationError,
+    ExportBundleResult,
+    ImportBundleResult,
+    InvalidBundleError,
+)
 from ioai.application.problems.errors import (
     DraftNotEditableError,
     DraftNotFoundError,
@@ -33,12 +39,20 @@ from ..contracts.problems import (
     AuthorDraftListItemResponse,
     AuthorDraftListResponse,
     AuthorDraftResponse,
+    CreatedImportedDraftResponse,
     CreateDraftRequest,
     EditorialCommandRequest,
     EditorialHistoryItemResponse,
     EditorialHistoryResponse,
+    ExportProblemsRequest,
+    ImportItemAssessmentResponse,
+    ImportItemErrorResponse,
+    ImportProblemsRequest,
+    ImportProblemsResponse,
     PreviewDraftRequest,
     PreviewResponse,
+    ProblemBundleItemPayload,
+    ProblemBundleResponse,
     PublicationResponse,
     PublishRevisionRequest,
     SaveDraftRequest,
@@ -95,6 +109,12 @@ class AuthorProblemService(Protocol):
         self, problem_id: ProblemId, request: ArchiveProblemRequest
     ) -> ArchivedProblem: ...
 
+    def import_template(self) -> ExportBundleResult: ...
+
+    def export_bundle(self, request: ExportProblemsRequest) -> ExportBundleResult: ...
+
+    def import_bundle(self, request: ImportProblemsRequest) -> ImportBundleResult: ...
+
 
 def author_problem_router(service: AuthorProblemService) -> APIRouter:
     router = APIRouter(prefix="/author/problems", tags=["author-problems"])
@@ -119,6 +139,47 @@ def author_problem_router(service: AuthorProblemService) -> APIRouter:
             for item in service.list(search=search, status=editorial_status)
         ]
         return AuthorDraftListResponse(items=items, count=len(items))
+
+    @router.get("/import-template", response_model=ProblemBundleResponse)
+    def get_import_template() -> ProblemBundleResponse:
+        return _bundle_response(service.import_template())
+
+    @router.post(
+        "/export",
+        response_model=ProblemBundleResponse,
+        responses={422: {"model": ErrorResponse}},
+    )
+    def export_problems(request: ExportProblemsRequest) -> ProblemBundleResponse:
+        try:
+            return _bundle_response(service.export_bundle(request))
+        except (ValueError, ProblemDomainError) as error:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail={"code": "INVALID_EXPORT_FILTER", "message": str(error)},
+            ) from error
+
+    @router.post(
+        "/import",
+        response_model=ImportProblemsResponse,
+        responses={422: {"model": ErrorResponse}},
+    )
+    def import_problems(request: ImportProblemsRequest) -> ImportProblemsResponse:
+        try:
+            return _import_response(service.import_bundle(request))
+        except InvalidBundleError as error:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail={"code": "INVALID_BUNDLE", "message": str(error)},
+            ) from error
+        except BundleImportValidationError as error:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail={
+                    "code": "IMPORT_VALIDATION_FAILED",
+                    "message": str(error),
+                    "report": _import_response(error.result).model_dump(mode="json"),
+                },
+            ) from error
 
     @router.get(
         "/{problem_id}",
@@ -608,4 +669,62 @@ def _summary_response(item: AuthorDraftListItem) -> AuthorDraftListItemResponse:
         title=item.title,
         slug=item.slug,
         summary=item.summary,
+    )
+
+
+def _bundle_response(result: ExportBundleResult) -> ProblemBundleResponse:
+    return ProblemBundleResponse(
+        schema_version=result.schema_version,
+        exported_at=result.exported_at,
+        problems=[ProblemBundleItemPayload(**item) for item in result.problems],
+    )
+
+
+def _import_response(result: ImportBundleResult) -> ImportProblemsResponse:
+    def _issue(value) -> ValidationIssueResponse:
+        return ValidationIssueResponse(
+            code=value.code,
+            section=value.section.value,
+            field_path=value.field_path,
+            message=value.message,
+            severity=value.severity.value,
+        )
+
+    return ImportProblemsResponse(
+        schema_version=result.schema_version,
+        dry_run=result.dry_run,
+        items=[
+            ImportItemAssessmentResponse(
+                index=item.index,
+                title=item.title,
+                slug=item.slug,
+                task_type=item.task_type,
+                stage=item.stage,
+                difficulty=item.difficulty,
+                status=item.status.value,
+                importable=item.importable,
+                errors=[
+                    ImportItemErrorResponse(
+                        code=err.code,
+                        field_path=err.field_path,
+                        message=err.message,
+                    )
+                    for err in item.errors
+                ],
+                validation_errors=[_issue(v) for v in item.validation_errors],
+                validation_warnings=[_issue(v) for v in item.validation_warnings],
+                preview=item.preview,
+            )
+            for item in result.items
+        ],
+        created=[
+            CreatedImportedDraftResponse(
+                index=item.index,
+                problem_id=item.problem_id,
+                revision_id=item.revision_id,
+                slug=item.slug,
+                title=item.title,
+            )
+            for item in result.created
+        ],
     )

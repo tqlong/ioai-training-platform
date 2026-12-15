@@ -3,10 +3,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 
-import type { ArchiveProblemRequest, ArchiveProblemResult, AuthorDraft, AuthorDraftList, StartRevisionRequest } from '@ioai/api-client';
+import type {
+  ArchiveProblemRequest,
+  ArchiveProblemResult,
+  AuthorDraft,
+  AuthorDraftList,
+  ExportProblemsRequest,
+  ImportProblemsRequest,
+  ImportProblemsResponse,
+  ProblemBundle,
+  StartRevisionRequest,
+} from '@ioai/api-client';
 import { ApiError } from '@ioai/api-client';
 
 import { studioApi } from '../api';
+import { downloadJsonFile, formatExportFilename } from '../lib/download-json';
+import { ProblemImportModal } from './problem-import-modal';
 import { RevisionHistoryModal } from './revision-history-modal';
 
 export function AuthorProblemsView({
@@ -14,22 +26,43 @@ export function AuthorProblemsView({
   startRevision = studioApi.startAuthorRevision,
   onOpen = (problemId: string) => { window.location.assign(`/author/problems/${problemId}`); },
   archiveProblem = studioApi.archiveAuthorProblem,
+  exportProblems = studioApi.exportAuthorProblems,
+  getImportTemplate = studioApi.getAuthorImportTemplate,
+  importProblems = studioApi.importAuthorProblems,
+  onRefresh = () => { window.location.reload(); },
 }: {
   result: AuthorDraftList;
   startRevision?: (problemId: string, request: StartRevisionRequest) => Promise<AuthorDraft>;
   onOpen?: (problemId: string) => void;
   archiveProblem?: (problemId: string, request: ArchiveProblemRequest) => Promise<ArchiveProblemResult>;
+  exportProblems?: (request: ExportProblemsRequest) => Promise<ProblemBundle>;
+  getImportTemplate?: () => Promise<ProblemBundle>;
+  importProblems?: (request: ImportProblemsRequest) => Promise<ImportProblemsResponse>;
+  onRefresh?: () => void;
 }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('ALL');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [starting, setStarting] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
+  const [createMenuOpen, setCreateMenuOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [hasImportedInModal, setHasImportedInModal] = useState(false);
   const [archived, setArchived] = useState<Map<string, number>>(new Map());
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [activeHistoryProblemId, setActiveHistoryProblemId] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<AuthorDraftList['items'][number] | null>(null);
   const [archiveNote, setArchiveNote] = useState('');
   const [archiving, setArchiving] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  useEffect(() => { setNowMs(Date.now()); }, []);
+  const createMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const openMenuRef = useRef<HTMLDivElement | null>(null);
+  const pendingMenuFocusRef = useRef<'first' | 'last'>('first');
   const archiveTrigger = useRef<HTMLElement | null>(null);
   const archiveNoteInput = useRef<HTMLTextAreaElement>(null);
   const archiveDialogRef = useRef<HTMLDivElement>(null);
@@ -74,7 +107,92 @@ export function AuthorProblemsView({
     return matchesSearch && (status === 'ALL' || latest.editorial_status === status);
   }), [groups, search, status]);
 
-  const setStatusFilter = (next: string) => setStatus(next);
+  const setStatusFilter = (next: string) => {
+    setStatus(next);
+    setPage(1);
+    setOpenMenuId(null);
+  };
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStartIndex = (currentPage - 1) * pageSize;
+  const paginated = useMemo(
+    () => filtered.slice(pageStartIndex, pageStartIndex + pageSize),
+    [filtered, pageStartIndex, pageSize],
+  );
+  const allFilteredIds = useMemo(
+    () => filtered.map((group) => group.problemId),
+    [filtered],
+  );
+  const visibleProblemIds = useMemo(
+    () => paginated.map((group) => group.problemId),
+    [paginated],
+  );
+  const allVisibleSelected = visibleProblemIds.length > 0
+    && visibleProblemIds.every((id) => selectedIds.has(id));
+
+  const toggleSelectAllVisible = () => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (allVisibleSelected) {
+        visibleProblemIds.forEach((id) => next.delete(id));
+      } else {
+        visibleProblemIds.forEach((id) => next.add(id));
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectProblem = (problemId: string) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(problemId)) {
+        next.delete(problemId);
+      } else {
+        next.add(problemId);
+      }
+      return next;
+    });
+  };
+
+  const handleExport = async () => {
+    const targetIds = selectedIds.size > 0
+      ? Array.from(selectedIds)
+      : allFilteredIds;
+    if (targetIds.length === 0) return;
+    setExporting(true);
+    setActionError('');
+    try {
+      const bundle = await exportProblems({ problem_ids: targetIds });
+      downloadJsonFile(bundle, formatExportFilename());
+    } catch (caught) {
+      setActionError(caught instanceof ApiError ? caught.message : 'Problems could not be exported right now.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!createMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.create-problem-menu-container')) {
+        setCreateMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setCreateMenuOpen(false);
+        createMenuTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [createMenuOpen]);
 
   const beginRevision = async (item: AuthorDraftList['items'][number]) => {
     setStarting(item.revision_id);
@@ -131,9 +249,20 @@ export function AuthorProblemsView({
     } finally { setArchiving(false); }
   };
 
-  // Close 3-dot dropdown menu on click outside or Escape
+  // Close 3-dot dropdown menu on click outside, Tab, or Escape, and manage initial item focus
   useEffect(() => {
     if (!openMenuId) return;
+    const menuItems = Array.from(
+      openMenuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? [],
+    );
+    if (menuItems.length > 0) {
+      const targetItem = pendingMenuFocusRef.current === 'last'
+        ? menuItems[menuItems.length - 1]
+        : menuItems[0];
+      targetItem?.focus();
+    }
+    pendingMenuFocusRef.current = 'first';
+
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (!target.closest('.row-actions-menu-container')) {
@@ -141,7 +270,14 @@ export function AuthorProblemsView({
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenuId(null);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpenMenuId(null);
+        menuTriggerRef.current?.focus();
+      } else if (e.key === 'Tab') {
+        menuTriggerRef.current?.focus();
+        setOpenMenuId(null);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
@@ -256,9 +392,58 @@ export function AuthorProblemsView({
           <h1 id="author-problems-title">Author problems</h1>
           <p>Create, validate, preview, and prepare structured problems for review.</p>
         </div>
-        <Link className="primary-action" href="/author/problems/new">
-          Create problem
-        </Link>
+        <div className="page-heading-actions">
+          {filtered.length > 0 && (
+            <button
+              className="secondary-action"
+              disabled={exporting}
+              onClick={() => { void handleExport(); }}
+              type="button"
+            >
+              {exporting
+                ? 'Exporting...'
+                : selectedIds.size > 0
+                  ? `Export selected (${selectedIds.size})`
+                  : `Export all (${filtered.length})`}
+            </button>
+          )}
+          <div className="create-problem-menu-container">
+            <button
+              aria-expanded={createMenuOpen}
+              aria-haspopup="menu"
+              className="primary-action create-problem-trigger"
+              onClick={() => setCreateMenuOpen((open) => !open)}
+              ref={createMenuTriggerRef}
+              type="button"
+            >
+              Create problem <span aria-hidden="true">▾</span>
+            </button>
+            {createMenuOpen && (
+              <div aria-label="Create problem modes" className="action-dropdown-menu create-problem-dropdown" role="menu">
+                <Link
+                  className="action-menu-item"
+                  href="/author/problems/new"
+                  onClick={() => setCreateMenuOpen(false)}
+                  role="menuitem"
+                >
+                  Open editor
+                </Link>
+                <button
+                  className="action-menu-item"
+                  onClick={() => {
+                    setCreateMenuOpen(false);
+                    setHasImportedInModal(false);
+                    setImportModalOpen(true);
+                  }}
+                  role="menuitem"
+                  type="button"
+                >
+                  Import from JSON
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="author-filter-bar">
@@ -266,7 +451,11 @@ export function AuthorProblemsView({
           <span>Search author problems</span>
           <input
             name="search"
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+              setOpenMenuId(null);
+            }}
             placeholder="Search problem or revision ID"
             type="search"
             value={search}
@@ -299,7 +488,7 @@ export function AuthorProblemsView({
         {(search.trim() !== '' || status !== 'ALL') && (
           <button
             className="author-filter-clear-btn"
-            onClick={() => { setSearch(''); setStatusFilter('ALL'); }}
+            onClick={() => { setSearch(''); setStatusFilter('ALL'); setPage(1); setOpenMenuId(null); }}
             type="button"
           >
             Clear filters
@@ -315,13 +504,22 @@ export function AuthorProblemsView({
           <Link href="/author/problems/new">Create the first problem</Link>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="empty-state"><h2>No matching author problems</h2><p>Adjust the search or editorial status.</p><button onClick={() => { setSearch(''); setStatusFilter('ALL'); }} type="button">Clear filters</button></div>
+        <div className="empty-state"><h2>No matching author problems</h2><p>Adjust the search or editorial status.</p><button onClick={() => { setSearch(''); setStatusFilter('ALL'); setPage(1); setOpenMenuId(null); }} type="button">Clear filters</button></div>
       ) : (
+        <>
         <div className="draft-table-wrap">
           <table>
             <caption className="sr-only">Author problem revisions</caption>
             <thead>
               <tr>
+                <th className="col-select" scope="col">
+                  <input
+                    aria-label="Select all visible problems"
+                    checked={allVisibleSelected}
+                    onChange={toggleSelectAllVisible}
+                    type="checkbox"
+                  />
+                </th>
                 <th scope="col">Status</th>
                 <th scope="col">Problem</th>
                 <th scope="col">Identities</th>
@@ -330,7 +528,7 @@ export function AuthorProblemsView({
                 <th scope="col" className="col-actions"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            {filtered.map((group) => {
+            {paginated.map((group) => {
               const latest = group.revisions[0]!;
               const title = getLocalizedText(latest.title) || `Problem #${formatShortId(latest.problem_id)}`;
               const slug = latest.slug ?? '';
@@ -338,6 +536,14 @@ export function AuthorProblemsView({
               return (
                 <tbody key={group.problemId}>
                   <tr key={latest.revision_id}>
+                    <td className="col-select">
+                      <input
+                        aria-label={`Select ${title}`}
+                        checked={selectedIds.has(group.problemId)}
+                        onChange={() => toggleSelectProblem(group.problemId)}
+                        type="checkbox"
+                      />
+                    </td>
                     <td>
                       <span className="card-col-label">Status</span>
                       <span className="status-label" data-status={latest.editorial_status.toLowerCase()}>{formatStatus(latest.editorial_status)}</span>
@@ -406,7 +612,7 @@ export function AuthorProblemsView({
                         dateTime={latest.last_saved_at}
                         title={formatExactDateTime(latest.last_saved_at)}
                       >
-                        {formatRelativeTime(latest.last_saved_at)}
+                        {nowMs === null ? formatDate(latest.last_saved_at) : formatRelativeTime(latest.last_saved_at, nowMs)}
                       </time>
                     </td>
                     <td className="col-actions-cell">
@@ -420,7 +626,14 @@ export function AuthorProblemsView({
                           Preview
                         </Link>
 
-                        <div className="row-actions-menu-container">
+                        <div
+                          className="row-actions-menu-container"
+                          onBlur={(e) => {
+                            if (openMenuId === latest.revision_id && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                              setOpenMenuId(null);
+                            }
+                          }}
+                        >
                           <button
                             aria-expanded={openMenuId === latest.revision_id}
                             aria-haspopup="menu"
@@ -428,7 +641,17 @@ export function AuthorProblemsView({
                             className="action-menu-trigger-btn"
                             onClick={(e) => {
                               e.stopPropagation();
+                              menuTriggerRef.current = e.currentTarget;
+                              pendingMenuFocusRef.current = 'first';
                               setOpenMenuId(openMenuId === latest.revision_id ? null : latest.revision_id);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                menuTriggerRef.current = e.currentTarget;
+                                pendingMenuFocusRef.current = e.key === 'ArrowUp' ? 'last' : 'first';
+                                setOpenMenuId(latest.revision_id);
+                              }
                             }}
                             title="More actions"
                             type="button"
@@ -437,7 +660,35 @@ export function AuthorProblemsView({
                           </button>
 
                           {openMenuId === latest.revision_id && (
-                            <div aria-label="Problem actions" className="action-dropdown-menu" role="menu">
+                            <div
+                              aria-label="Problem actions"
+                              className="action-dropdown-menu"
+                              onKeyDown={(e) => {
+                                const items = Array.from(
+                                  e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])'),
+                                );
+                                if (items.length === 0) return;
+                                const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+                                if (e.key === 'ArrowDown') {
+                                  e.preventDefault();
+                                  items[(currentIndex + 1 + items.length) % items.length]?.focus();
+                                } else if (e.key === 'ArrowUp') {
+                                  e.preventDefault();
+                                  items[(currentIndex - 1 + items.length) % items.length]?.focus();
+                                } else if (e.key === 'Home') {
+                                  e.preventDefault();
+                                  items[0]?.focus();
+                                } else if (e.key === 'End') {
+                                  e.preventDefault();
+                                  items[items.length - 1]?.focus();
+                                } else if (e.key === ' ' && document.activeElement instanceof HTMLElement && document.activeElement.getAttribute('role') === 'menuitem') {
+                                  e.preventDefault();
+                                  document.activeElement.click();
+                                }
+                              }}
+                              ref={openMenuRef}
+                              role="menu"
+                            >
                               {latest.editorial_status === 'DRAFT' ? (
                                 <Link
                                   className="action-menu-item"
@@ -521,6 +772,51 @@ export function AuthorProblemsView({
             })}
           </table>
         </div>
+        <nav aria-label="Author problems pagination" className="assessment-pagination">
+          <span className="assessment-pagination-summary">
+            {`Showing ${pageStartIndex + 1}–${pageStartIndex + paginated.length} of ${filtered.length} problems`}
+          </span>
+          <div className="assessment-pagination-actions">
+            <label className="assessment-pagination-per-page">
+              <span>Per page</span>
+              <select
+                aria-label="Per page"
+                onChange={(event) => {
+                  setPageSize(Number(event.target.value));
+                  setPage(1);
+                  setOpenMenuId(null);
+                }}
+                value={String(pageSize)}
+              >
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <button
+              disabled={currentPage <= 1}
+              onClick={() => {
+                setPage((current) => Math.max(1, current - 1));
+                setOpenMenuId(null);
+              }}
+              type="button"
+            >
+              Previous
+            </button>
+            <span className="assessment-pagination-page">{`Page ${currentPage} of ${totalPages}`}</span>
+            <button
+              disabled={currentPage >= totalPages}
+              onClick={() => {
+                setPage((current) => Math.min(totalPages, current + 1));
+                setOpenMenuId(null);
+              }}
+              type="button"
+            >
+              Next
+            </button>
+          </div>
+        </nav>
+        </>
       )}
 
       {/* Revision History Popup Modal */}
@@ -551,6 +847,23 @@ export function AuthorProblemsView({
           <div className="editorial-actions"><button disabled={!archiveNote.trim() || archiving} onClick={() => { void confirmArchive(); }} type="button">{archiving ? 'Archiving…' : 'Confirm archive'}</button><button disabled={archiving} onClick={closeArchive} type="button">Cancel</button></div>
         </div>
       </>}
+      {importModalOpen && (
+        <ProblemImportModal
+          getImportTemplate={getImportTemplate}
+          importProblems={importProblems}
+          onClose={() => {
+            setImportModalOpen(false);
+            if (hasImportedInModal) {
+              onRefresh();
+            } else {
+              createMenuTriggerRef.current?.focus();
+            }
+          }}
+          onImported={() => {
+            setHasImportedInModal(true);
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -573,10 +886,9 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 }).format(new Date(value));
 
-const formatRelativeTime = (value: string) => {
+const formatRelativeTime = (value: string, nowMs: number) => {
   const date = new Date(value);
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  const diffInSeconds = Math.floor((nowMs - date.getTime()) / 1000);
   if (Number.isNaN(diffInSeconds) || diffInSeconds < 0) return formatDate(value);
   if (diffInSeconds < 60) return 'Just now';
   const diffInMinutes = Math.floor(diffInSeconds / 60);

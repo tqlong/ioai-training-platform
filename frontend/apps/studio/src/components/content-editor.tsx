@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type TranslationState = 'COMPLETE' | 'PENDING';
 export type LocalizedDraft = {
@@ -62,7 +62,33 @@ export function ContentEditor({
 }) {
   const [language, setLanguage] = useState<'en' | 'vi'>('en');
   const [newBlockType, setNewBlockType] = useState('EXAMPLE');
+  const sectionRef = useRef<HTMLElement>(null);
+  const addBlockRef = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef<{ index: number; action: 'up' | 'down' | 'remove' } | null>(null);
   const languageName = language === 'en' ? 'English' : 'Vietnamese';
+
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending) return;
+    pendingFocus.current = null;
+    const root = sectionRef.current;
+    if (!root) return;
+    const findButton = (label: string) => root.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]:not(:disabled)`);
+    if (pending.action === 'remove') {
+      if (value.blocks.length === 0) {
+        addBlockRef.current?.focus();
+        return;
+      }
+      const nextIndex = Math.min(pending.index, value.blocks.length - 1);
+      findButton(`Remove block ${nextIndex + 1}`)?.focus();
+      return;
+    }
+    const num = pending.index + 1;
+    const opposite = pending.action === 'up' ? 'down' : 'up';
+    (findButton(`Move block ${num} ${pending.action}`)
+      ?? findButton(`Move block ${num} ${opposite}`)
+      ?? findButton(`Remove block ${num}`))?.focus();
+  }, [value.blocks]);
   const objectiveText = value.objectives[0]?.[language] ?? '';
   const objectiveWarning = language === 'en' && /^(know|learn|understand)\b/i.test(objectiveText.trim());
 
@@ -122,9 +148,14 @@ export function ContentEditor({
   const moveBlock = (index: number, offset: -1 | 1) => {
     const target = index + offset;
     if (target < 0 || target >= value.blocks.length) return;
+    pendingFocus.current = { index: target, action: offset === -1 ? 'up' : 'down' };
     const blocks = [...value.blocks];
     [blocks[index], blocks[target]] = [blocks[target]!, blocks[index]!];
     onChange({ ...value, blocks: renumber(blocks) });
+  };
+  const removeBlock = (index: number) => {
+    pendingFocus.current = { index, action: 'remove' };
+    onChange({ ...value, blocks: renumber(value.blocks.filter((_, itemIndex) => itemIndex !== index)) });
   };
   const addBlock = () => {
     const revealOrder = newBlockType === 'HINT'
@@ -134,7 +165,7 @@ export function ContentEditor({
   };
 
   return (
-    <section aria-labelledby="content-heading" className="editor-section" id="content">
+    <section aria-labelledby="content-heading" className="editor-section" id="content" ref={sectionRef}>
       <div className="section-heading">
         <div>
           <h2 id="content-heading">Bilingual learner content</h2>
@@ -187,13 +218,13 @@ export function ContentEditor({
           <div className="repeated-actions">
             <button aria-label={`Move block ${index + 1} up`} disabled={index === 0} onClick={() => moveBlock(index, -1)} type="button">Move up</button>
             <button aria-label={`Move block ${index + 1} down`} disabled={index === value.blocks.length - 1} onClick={() => moveBlock(index, 1)} type="button">Move down</button>
-            <button aria-label={`Remove block ${index + 1}`} onClick={() => onChange({ ...value, blocks: renumber(value.blocks.filter((_, itemIndex) => itemIndex !== index)) })} type="button">Remove</button>
+            <button aria-label={`Remove block ${index + 1}`} onClick={() => removeBlock(index)} type="button">Remove</button>
           </div>
         </fieldset>
       ))}
       <div className="repeated-actions">
         <label><span>New block type</span><select aria-label="New block type" onChange={(event) => setNewBlockType(event.target.value)} value={newBlockType}>{['STATEMENT', 'PROVIDED_INFORMATION', 'EXAMPLE', 'CONSTRAINT', 'HINT', 'EXPLANATION', 'FEEDBACK'].map((kind) => <option key={kind} value={kind}>{blockLabel(kind)}</option>)}</select></label>
-        <button onClick={addBlock} type="button">Add content block</button>
+        <button onClick={addBlock} ref={addBlockRef} type="button">Add content block</button>
       </div>
     </section>
   );

@@ -29,6 +29,10 @@ class FakePublicProblemService:
         self.query: PublicProblemQuery | None = None
         self.recommendation_context: RecommendationContext | None = None
         self.has_recommendation = True
+        self.recommendation_title: dict[str, str] = {
+            "en": "Next problem",
+            "vi": "Bài tiếp theo",
+        }
         self.has_detail = True
         self.submission: SubmissionCommand | None = None
         self.feedback_command: SubmitFeedbackCommand | None = None
@@ -71,7 +75,7 @@ class FakePublicProblemService:
             return None
         return ProblemRecommendation(
             slug="next-problem",
-            title={"en": "Next problem", "vi": "Bài tiếp theo"},
+            title=self.recommendation_title,
             stage_code=context.stage,
             difficulty_code="EASY",
             expected_minutes=15,
@@ -420,6 +424,42 @@ def test_public_feedback_accepts_canonical_bounded_report_with_safe_receipt() ->
     assert len(service.feedback_command.abuse_token) == 64
 
 
+def test_public_feedback_abuse_token_ignores_client_user_agent() -> None:
+    service = FakePublicProblemService()
+    client = TestClient(create_app(public_problem_service=service))
+
+    first = client.post(
+        "/api/v1/problems/metrics-basics/feedback",
+        headers={"User-Agent": "Agent-A"},
+        json={
+            "feedback_key": "feedback-key-1",
+            "category": "TYPO",
+            "message": "A typo.",
+        },
+    )
+    first_token = (
+        service.feedback_command.abuse_token if service.feedback_command else None
+    )
+
+    second = client.post(
+        "/api/v1/problems/metrics-basics/feedback",
+        headers={"User-Agent": "Agent-B"},
+        json={
+            "feedback_key": "feedback-key-2",
+            "category": "TYPO",
+            "message": "Another typo.",
+        },
+    )
+    second_token = (
+        service.feedback_command.abuse_token if service.feedback_command else None
+    )
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    assert first_token is not None
+    assert first_token == second_token
+
+
 def test_public_problem_list_rejects_unknown_and_unavailable_canonical_values() -> None:
     client = TestClient(create_app(public_problem_service=FakePublicProblemService()))
 
@@ -483,3 +523,16 @@ def test_public_recommendation_returns_no_content_when_no_candidate_exists() -> 
     )
 
     assert response.status_code == 204
+
+
+def test_public_recommendation_falls_back_when_vi_title_is_empty() -> None:
+    service = FakePublicProblemService()
+    service.recommendation_title = {"en": "Next problem", "vi": ""}
+    client = TestClient(create_app(public_problem_service=service))
+
+    response = client.get(
+        "/api/v1/problems/current/recommendation?stage=AI_1_FOUNDATIONS"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["title"] == {"en": "Next problem", "vi": "Next problem"}

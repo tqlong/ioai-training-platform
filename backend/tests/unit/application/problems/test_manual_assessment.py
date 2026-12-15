@@ -6,6 +6,7 @@ from ioai.application.problems.learner_records import LearnerAttempt, LearnerOut
 from ioai.application.problems.manual_assessment import (
     AssessmentConflictError,
     AssessmentRecord,
+    AssessmentRecordPage,
     AssessmentSelection,
     ListManualAssessments,
     ResolveManualAssessment,
@@ -31,6 +32,10 @@ class Records:
             "offset": offset,
         }
         return (self.record,)
+
+    def count_records(self, *, status, problem):
+        self.count_query = {"status": status, "problem": problem}
+        return 42
 
     def add_decision(self, decision):
         self.decisions.append(decision)
@@ -140,16 +145,20 @@ def test_resolves_mixed_score_against_snapshot_rubric_and_threshold() -> None:
 def test_lists_bounded_filtered_assessments_through_the_repository_port() -> None:
     work = Work(pending_record())
 
-    records = ListManualAssessments(lambda: work)(
+    page = ListManualAssessments(lambda: work)(
         status="PENDING", problem="precision", limit=25, offset=10
     )
 
-    assert records == (work.assessments.record,)
+    assert page == AssessmentRecordPage(items=(work.assessments.record,), total=42)
     assert work.assessments.list_query == {
         "status": "PENDING",
         "problem": "precision",
         "limit": 25,
         "offset": 10,
+    }
+    assert work.assessments.count_query == {
+        "status": "PENDING",
+        "problem": "precision",
     }
     with pytest.raises(ValueError, match="pagination"):
         ListManualAssessments(lambda: work)(limit=101)

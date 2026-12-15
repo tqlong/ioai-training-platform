@@ -33,10 +33,12 @@ export function LearnerPreview({
   const [failed, setFailed] = useState(false);
   const [warningsCollapsed, setWarningsCollapsed] = useState(false);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const bannerRef = useRef<HTMLDivElement>(null);
   const requested = useRef(false);
 
   useEffect(() => {
     setPortalTarget(document.getElementById('studio-header-actions'));
+    bannerRef.current?.focus();
   }, []);
 
   useEffect(() => {
@@ -72,13 +74,23 @@ export function LearnerPreview({
 
   const widthControls = (
     <div aria-label="Preview width" className="preview-width-controls" role="group">
-      <button aria-pressed={viewport === 'desktop'} onClick={() => setViewport('desktop')} type="button">Desktop width</button>
-      <button aria-pressed={viewport === 'mobile'} onClick={() => setViewport('mobile')} type="button">Mobile width</button>
+      <button aria-pressed={viewport === 'desktop'} onClick={() => setViewport('desktop')} type="button">
+        Desktop<span className="preview-width-suffix"> width</span>
+      </button>
+      <button aria-pressed={viewport === 'mobile'} onClick={() => setViewport('mobile')} type="button">
+        Mobile<span className="preview-width-suffix"> width</span>
+      </button>
     </div>
   );
 
   return <section aria-labelledby="preview-page-heading" className="preview-page">
-    <div className="draft-preview-banner" role="note">
+    <div
+      aria-label="Draft preview - not public"
+      className="draft-preview-banner"
+      ref={bannerRef}
+      role="region"
+      tabIndex={-1}
+    >
       <span className="draft-preview-banner-text">Draft preview - not public</span>
       {!portalTarget && widthControls}
     </div>

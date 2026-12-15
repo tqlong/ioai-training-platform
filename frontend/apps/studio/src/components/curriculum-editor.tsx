@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 
 import type { AuthorVocabularyRecord } from '@ioai/api-client';
@@ -119,6 +119,7 @@ export function CurriculumEditor({
   );
 
   const toggleSecondary = (record: AuthorVocabularyRecord, checked: boolean) => {
+    if (checked && value.primary_competency?.[1] === record.identity.code) return;
     const next: CanonicalIdentity = ['COMPETENCY', record.identity.code];
     onChange({
       ...value,
@@ -138,6 +139,23 @@ export function CurriculumEditor({
   };
   const prerequisiteOptions = byType(prerequisiteType);
   const canonicalPrerequisite = prerequisiteType === 'TOPIC' || prerequisiteType === 'COMPETENCY';
+  const availableCompetencies = available('COMPETENCY');
+  const enabledSecondaryCodes = useMemo(
+    () => availableCompetencies
+      .filter((item) => {
+        const isPrimary = value.primary_competency?.[1] === item.identity.code;
+        const checked = !isPrimary && value.secondary_competencies.some((selected) => selected[1] === item.identity.code);
+        return !isPrimary && (checked || value.secondary_competencies.length < 3);
+      })
+      .map((item) => item.identity.code),
+    [availableCompetencies, value.primary_competency, value.secondary_competencies],
+  );
+  const enabledTopicCodes = useMemo(
+    () => topics.map((item) => item.identity.code),
+    [topics],
+  );
+  const secondaryRoving = useRovingCheckboxes(enabledSecondaryCodes);
+  const topicRoving = useRovingCheckboxes(enabledTopicCodes);
   const intermediateTopics = new Set(
     byType('TOPIC').flatMap((item) => item.parent_identity ? [item.parent_identity.code] : []),
   );
@@ -162,25 +180,52 @@ export function CurriculumEditor({
         {select('Pathway stage', 'PATHWAY_STAGE', value.stage, (stage) => onChange({ ...value, stage }))}
         {select('Difficulty', 'DIFFICULTY', value.difficulty, (difficulty) => onChange({ ...value, difficulty }))}
         {select('Task type', 'TASK_TYPE', value.task_type, (task_type) => onChange({ ...value, task_type }))}
-        {select('Primary competency', 'COMPETENCY', value.primary_competency, (primary_competency) => onChange({ ...value, primary_competency }))}
+        {select('Primary competency', 'COMPETENCY', value.primary_competency, (primary_competency) => onChange({
+          ...value,
+          primary_competency,
+          secondary_competencies: primary_competency
+            ? value.secondary_competencies.filter((item) => item[1] !== primary_competency[1])
+            : value.secondary_competencies,
+        }))}
       </div>
       {unavailableSelection?.record && <p role="alert">{unavailableSelection.record.availability.message} Select an available Release 0 {unavailableSelection.label.toLowerCase()}.</p>}
 
       <fieldset>
         <legend>Secondary competencies (up to three)</legend>
-        <div className="selection-list secondary-competencies-list">
-          {available('COMPETENCY').map((item) => {
-          const checked = value.secondary_competencies.some((selected) => selected[1] === item.identity.code);
+        <div
+          aria-label="Secondary competencies (up to three)"
+          aria-multiselectable="true"
+          className="selection-list secondary-competencies-list"
+          role="listbox"
+        >
+          {availableCompetencies.map((item) => {
+          const isPrimary = value.primary_competency?.[1] === item.identity.code;
+          const checked = !isPrimary && value.secondary_competencies.some((selected) => selected[1] === item.identity.code);
+          const disabled = isPrimary || (!checked && value.secondary_competencies.length >= 3);
           return (
-            <label className="choice-row" key={item.identity.code}>
+            <div
+              aria-disabled={disabled || undefined}
+              aria-selected={checked}
+              className="choice-row"
+              key={item.identity.code}
+              onClick={() => { if (!disabled) toggleSecondary(item, !checked); }}
+              onFocus={(event) => secondaryRoving.onFocus(item.identity.code, event.currentTarget)}
+              onKeyDown={(event) => secondaryRoving.onKeyDown(event, () => {
+                if (!disabled) toggleSecondary(item, !checked);
+              })}
+              role="option"
+              tabIndex={secondaryRoving.getTabIndex(item.identity.code, disabled)}
+            >
               <input
+                aria-hidden="true"
                 checked={checked}
-                disabled={!checked && value.secondary_competencies.length >= 3}
-                onChange={(event) => toggleSecondary(item, event.target.checked)}
+                disabled={disabled}
+                readOnly
+                tabIndex={-1}
                 type="checkbox"
               />
-              <span>[COMPETENCY] {item.labels.en} · {item.labels.vi}</span>
-            </label>
+              <span>[COMPETENCY] {item.labels.en} · {item.labels.vi}{isPrimary ? ' (Primary)' : ''}</span>
+            </div>
           );
         })}
         </div>
@@ -189,18 +234,37 @@ export function CurriculumEditor({
 
       <fieldset>
         <legend>Topics</legend>
-        <label><span>Search canonical topics</span><input onChange={(event) => setTopicSearch(event.target.value)} type="search" value={topicSearch} /></label>
-        <div className="selection-list">
-          {topics.map((item) => (
-            <label className="choice-row" key={item.identity.code}>
-              <input
-                checked={value.topics.some((selected) => selected[1] === item.identity.code)}
-                onChange={(event) => toggleTopic(item, event.target.checked)}
-                type="checkbox"
-              />
-              <span>[TOPIC] {item.labels.en}{item.labels.vi ? ` · ${item.labels.vi}` : ''}<small>{item.breadcrumbs.map((part) => part.code).join(' / ')}</small></span>
-            </label>
-          ))}
+        <label><span>Search canonical topics</span><input id="field-metadata-topics" onChange={(event) => setTopicSearch(event.target.value)} type="search" value={topicSearch} /></label>
+        <div
+          aria-label="Topics"
+          aria-multiselectable="true"
+          className="selection-list"
+          role="listbox"
+        >
+          {topics.map((item) => {
+            const checked = value.topics.some((selected) => selected[1] === item.identity.code);
+            return (
+              <div
+                aria-selected={checked}
+                className="choice-row"
+                key={item.identity.code}
+                onClick={() => toggleTopic(item, !checked)}
+                onFocus={(event) => topicRoving.onFocus(item.identity.code, event.currentTarget)}
+                onKeyDown={(event) => topicRoving.onKeyDown(event, () => toggleTopic(item, !checked))}
+                role="option"
+                tabIndex={topicRoving.getTabIndex(item.identity.code, false)}
+              >
+                <input
+                  aria-hidden="true"
+                  checked={checked}
+                  readOnly
+                  tabIndex={-1}
+                  type="checkbox"
+                />
+                <span>[TOPIC] {item.labels.en}{item.labels.vi ? ` · ${item.labels.vi}` : ''}<small>{item.breadcrumbs.map((part) => part.code).join(' / ')}</small></span>
+              </div>
+            );
+          })}
         </div>
         {selectedIntermediateTopic && (
           <p className="field-guidance" role="status">A selected topic has more specific descendants. Prefer a leaf topic when it describes the problem accurately.</p>
@@ -238,4 +302,44 @@ export function CurriculumEditor({
       <Link href="/author/vocabulary/proposals">Can&apos;t find the right value?</Link>
     </section>
   );
+}
+
+function useRovingCheckboxes(enabledCodes: string[]) {
+  const [activeCode, setActiveCode] = useState<string | null>(null);
+  const effectiveActiveCode = activeCode && enabledCodes.includes(activeCode)
+    ? activeCode
+    : (enabledCodes[0] ?? null);
+
+  return {
+    getTabIndex: (code: string, disabled: boolean) => (
+      !disabled && code === effectiveActiveCode ? 0 : -1
+    ),
+    onFocus: (code: string, target: HTMLElement) => {
+      setActiveCode(code);
+      target.scrollIntoView?.({ block: 'nearest' });
+    },
+    onKeyDown: (event: KeyboardEvent<HTMLElement>, onToggle: () => void) => {
+      if (event.key === ' ' || event.key === 'Spacebar' || event.key === 'Enter') {
+        event.preventDefault();
+        onToggle();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      const container = event.currentTarget.closest('[role="listbox"]');
+      if (!container) return;
+      const options = Array.from(
+        container.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])'),
+      );
+      if (options.length === 0) return;
+      const currentIndex = options.indexOf(event.currentTarget);
+      if (currentIndex === -1) return;
+      event.preventDefault();
+      let nextIndex = currentIndex;
+      if (event.key === 'ArrowDown') nextIndex = Math.min(currentIndex + 1, options.length - 1);
+      else if (event.key === 'ArrowUp') nextIndex = Math.max(currentIndex - 1, 0);
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = options.length - 1;
+      options[nextIndex]?.focus();
+    },
+  };
 }

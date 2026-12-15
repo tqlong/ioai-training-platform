@@ -52,7 +52,7 @@ describe('dense learner results table', () => {
       'href',
       '/problems/confusion-basics?return_to=%2Fproblems%3Fstage%3DAI_1_FOUNDATIONS%26q%3Dmetrics',
     );
-    expect(row).toHaveAttribute('tabindex', '0');
+    expect(row).not.toHaveAttribute('tabindex');
   });
 
   it('provides compact mobile cards and intermediate row details without dropping metadata', () => {
