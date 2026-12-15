@@ -1,5 +1,6 @@
-import { studioApi } from '../../../../src/api';
 import { DraftEditor } from '../../../../src/components/draft-editor';
+import { StudioErrorState } from '../../../../src/components/studio-error-state';
+import { loadAuthorDraftOrError } from '../../../../src/load-author-draft';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +12,9 @@ export default async function EditProblemPage({
   searchParams?: Promise<{ revision?: string }> | { revision?: string };
 }) {
   const sp = await searchParams;
-  const draft = sp?.revision
-    ? await studioApi.getAuthorRevision(sp.revision)
-    : await studioApi.getAuthorDraft(params.id);
-  return <DraftEditor key={draft.revision_id} initialDraft={draft} />;
+  const result = await loadAuthorDraftOrError(params.id, sp?.revision);
+  if (!result.ok) {
+    return <StudioErrorState error={result.error} title="Could not load problem draft" />;
+  }
+  return <DraftEditor key={result.data.revision_id} initialDraft={result.data} />;
 }
