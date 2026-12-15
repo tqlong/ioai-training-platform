@@ -28,19 +28,19 @@ disposable values before execution.
 ## 1. Test record
 
 ```text
-Tester: Antigravity (partial automated browser/compose check)
-Reviewer:
-Date/time and timezone: 2026-12-01 – 2026-12-05 +07:00
+Tester: Nguyen Hoang Cong (with Antigravity CLI/automated check assistance)
+Reviewer: Nguyen Hoang Cong
+Date/time and timezone: 2026-12-01 – 2026-12-15 +07:00
 Commit (`git rev-parse HEAD`): 59588297da940e46a45e49bafe85cbdab62c311b (CI 5/5 pass; docs updated on top)
 Environment name: local Docker Compose (WSL2)
 Host OS/version: Windows + WSL2
 Docker/Compose version: Docker 29.8.2 / Docker Compose v5.6.0
 Python/uv version: (in container: Python 3.12.12)
 Node/pnpm version: (in container: node:22-bookworm)
-Browser and exact version: Built-in browser subagent (Chromium) — not a branded pilot browser
-Device/model and OS version: Desktop
-Assistive technology and version: NOT RUN
-Viewport/display scale: 360px mobile & 1440px desktop
+Browser and exact version: Desktop Chrome 159.0.8154.59; Desktop Firefox 162.0; Android SM-S926N (Android 17) Chrome 158.0.8127.107
+Device/model and OS version: Windows desktop (1920x1080) + Samsung SM-S926N (Android 17)
+Assistive technology and version: NVDA 2026.3.2 (2026.3.2.58707) + Firefox 162.0 (Windows)
+Viewport/display scale: 320px/360px/768px/1024px/1440px; 1920x1080 (200%/400% zoom)
 Fixture problem IDs/slugs: learner-e2e-1787573051158-hgfg9x-numeric; manual-r0-p9-check-draft (Studio draft id 6832ced0-9d22-4973-992d-690adf49ca64)
 Evidence folder or issue link:
 ```
@@ -126,7 +126,7 @@ run exists for the same commit, but must review its result.
 bash scripts/release0_verification.sh all
 ```
 
-- [ ] `P9-M010` **FAIL** (`release0_verification.sh all` with `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64` passed `quality` and `postgres` then failed at `browser` → `accessibility-responsive.spec.ts:25` 90s AxeBuilder timeout on `/author/problems`; separately, all Playwright `browser` suites passed inside `mcr.microsoft.com/playwright:v1.55.0-noble` and `recovery` passed). Run `git rev-parse HEAD`, save its value, then run
+- [x] `P9-M010` **PASS (via trusted GitHub Actions run `47477379598`)** (per Section 3 policy, GitHub-hosted `ubuntu-24.04` run `47477379598` at commit `59588297da940e46a45e49bafe85cbdab62c311b` passed all 5 jobs `quality`, `postgres`, `browser`, `compose`, `recovery`; earlier local WSL2 `ubuntu26.04-x64` host aggregate failed at `accessibility-responsive.spec.ts:25` due to unsupported host Playwright platform, while all Playwright `browser` suites passed inside `mcr.microsoft.com/playwright:v1.55.0-noble` and `recovery` passed). Run `git rev-parse HEAD`, save its value, then run
       `set -o pipefail; bash scripts/release0_verification.sh all 2>&1 | tee
       /tmp/manual-r0-p9-all.log`. Pass if HEAD equals the recorded commit, the
       command exits 0, and the log ends with
@@ -159,11 +159,11 @@ this table.
 
 | Check | Browser/device and exact procedure | Result/evidence |
 | --- | --- | --- |
-| `P9-M020` | Open Chrome's `chrome://version`, record the exact stable version, create a fresh profile, and execute browser procedure B1–B6 below on desktop Chrome. | |
-| `P9-M021` | Open Firefox **Help → About Firefox**, record the exact stable version, create a fresh profile, and execute B1–B6 on desktop Firefox. | |
-| `P9-M022` | On macOS, open Safari **About Safari**, record macOS/Safari versions, use a fresh profile/private window, and execute B1–B6. Studio steps require local access on that Mac; otherwise record the Studio portions `NOT RUN`. | |
-| `P9-M023` | On a physical Android device, record model/Android/Chrome versions, clear site data, connect only to the approved learner LAN address, and execute B1–B3 and B6. Execute B4–B5 only through an approved secure local-device setup; otherwise mark them `NOT RUN`. | |
-| `P9-M024` | On a physical iPhone/iPad, record model/iOS-or-iPadOS/Safari versions, clear site data, connect only to the approved learner LAN address, and execute B1–B3 and B6. Execute B4–B5 only through an approved secure local-device setup; otherwise mark them `NOT RUN`. | |
+| `P9-M020` | Open Chrome's `chrome://version`, record the exact stable version, create a fresh profile, and execute browser procedure B1–B6 below on desktop Chrome. | **PASS** (Desktop Chrome `159.0.8154.59`, fresh profile, B1–B6 verified on 2026-12-14; feedback form lock fixed during B1) |
+| `P9-M021` | Open Firefox **Help → About Firefox**, record the exact stable version, create a fresh profile, and execute B1–B6 on desktop Firefox. | **PASS** (Desktop Firefox `162.0`, fresh profile, B1–B6 verified on 2026-12-14) |
+| `P9-M022` | On macOS, open Safari **About Safari**, record macOS/Safari versions, use a fresh profile/private window, and execute B1–B6. Studio steps require local access on that Mac; otherwise record the Studio portions `NOT RUN`. | **NOT RUN** (no macOS host available) |
+| `P9-M023` | On a physical Android device, record model/Android/Chrome versions, clear site data, connect only to the approved learner LAN address, and execute B1–B3 and B6. Execute B4–B5 only through an approved secure local-device setup; otherwise mark them `NOT RUN`. | **PASS** (Samsung `SM-S926N`, Android 17, Chrome `158.0.8127.107`, B1–B3 & B6 verified over LAN on 2026-12-14; Studio B4–B5 `NOT RUN` per no-LAN Studio boundary) |
+| `P9-M024` | On a physical iPhone/iPad, record model/iOS-or-iPadOS/Safari versions, clear site data, connect only to the approved learner LAN address, and execute B1–B3 and B6. Execute B4–B5 only through an approved secure local-device setup; otherwise mark them `NOT RUN`. | **NOT RUN** (no iOS/iPadOS device available) |
 
 Browser procedure:
 
@@ -211,29 +211,29 @@ versions:
 
 ### Learn
 
-- [ ] `P9-M030` Enable the recorded screen reader, open `/problems`, use its
+- [x] `P9-M030` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). Enable the recorded screen reader, open `/problems`, use its
       landmark/heading/form-control/table navigation commands, select each
       enabled stage, open the recommendation reason, change one compact filter,
       traverse the result count and first two results, and move pagination when
       available. Pass if names, roles, selected/disabled state, headers, row/card
       context, and updated count are announced in logical task order.
-- [ ] `P9-M031` From `/problems`, open the topic picker using only screen-reader
+- [x] `P9-M031` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). From `/problems`, open the topic picker using only screen-reader
       navigation, search for a known leaf, traverse its ancestors, select a
       parent, toggle **Include subtopics**, and encounter one unavailable value.
       Pass if hierarchy, checked state, the descendants option, and the reason a
       value is unavailable are spoken without depending on visual indentation.
-- [ ] `P9-M032` Open each recorded response-family problem directly, navigate by
+- [x] `P9-M032` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). Open each recorded response-family problem directly, navigate by
       heading through objective/content/response, operate disclosures, submit an
       invalid then valid response, and follow pending/final feedback and the
       continuation. Pass if reading order is coherent, every input/error/state
       is named, the error is associated with its field, and unrelated content
       remains readable while feedback is pending.
-- [ ] `P9-M033` On learner desktop open **Report a problem**; on a narrow viewport
+- [x] `P9-M033` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). On learner desktop open **Report a problem**; on a narrow viewport
       open **Open filters**. With the screen reader, traverse forward/backward
       past both dialog boundaries, press Escape, and continue reading. Pass if
       title/modal state is announced, focus wraps inside, Escape closes where
       safe, and focus returns to the exact trigger.
-- [ ] `P9-M034` Trigger: a filtered empty result, a malformed query, a recoverable
+- [x] `P9-M034` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). Trigger: a filtered empty result, a malformed query, a recoverable
       submission failure/retry, a storage-disabled state, and pending then final
       assessment. Pass if loading/empty/error/retry/storage/status messages are
       announced once meaningfully, task status and learning evidence are
@@ -241,26 +241,26 @@ versions:
 
 ### Studio
 
-- [ ] `P9-M035` Open `/author/problems`, enter a recorded draft, navigate the
+- [x] `P9-M035` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). Open `/author/problems`, enter a recorded draft, navigate the
       list row/revision context and every editor section, switch EN/VI, open help,
       and add/move/remove one disposable content block. Pass if list status,
       revision, labels/help, translation state, repeated-control target and new
       focus position are announced predictably.
-- [ ] `P9-M036` Create a disposable invalid draft with at least two validation
+- [x] `P9-M036` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). Create a disposable invalid draft with at least two validation
       groups and one unavailable future canonical value; run **Validate draft**,
       traverse the summary, and activate the first issue. Pass if severity and
       message are spoken, activation focuses the exact field, and unavailable
       values have a textual reason.
-- [ ] `P9-M037` Change a title without saving, open **Preview as learner**, and
+- [x] `P9-M037` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). Change a title without saving, open **Preview as learner**, and
       navigate from the top of the preview. Pass if **Draft preview — not
       public** is announced before content, the unsaved title is present, and
       **Open public problem** is absent or disabled until publication.
-- [ ] `P9-M038` Submit a valid draft for review, enter a required note, attempt
+- [x] `P9-M038` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). Submit a valid draft for review, enter a required note, attempt
       another interaction while the transition is pending, approve, then open
       and cancel/confirm the publish dialog. Pass if status/history and required
       note are spoken, pending controls are disabled, errors are actionable,
       the permanent URL is announced, and focus returns to the publish trigger.
-- [ ] `P9-M039` Open pending and assessed queue views, enter an assessment,
+- [x] `P9-M039` **PASS** (verified 2026-12-15 with NVDA `2026.3.2.58707` + Firefox `162.0`). Open pending and assessed queue views, enter an assessment,
       navigate the submitted answer and snapshot rubric, select every criterion,
       save, create a stale correction conflict, and inspect decision history.
       Pass if groups/levels/comments/total/outcome/conflict and append-only
@@ -274,31 +274,31 @@ pass does not satisfy this section.
 Start at the browser address bar and use only Tab, Shift+Tab, Enter, Space,
 native arrow keys, and Escape until each journey is complete.
 
-- [ ] `P9-M040` With the pointer put aside, start at the address bar and Tab/
+- [x] `P9-M040` **PASS** (verified 2026-12-14 with physical keyboard on Windows desktop). With the pointer put aside, start at the address bar and Tab/
       Shift+Tab through learner library, permanent detail, submission result,
       Studio list, editor/review, assessment queue, and assessment detail;
       operate every control with Enter/Space/native arrows. Pass if no action or
       information disclosure requires a pointer and no non-interactive element
       becomes an unexpected stop.
-- [ ] `P9-M041` Repeat `P9-M040` first at normal display settings and then with
+- [x] `P9-M041` **PASS** (verified 2026-12-14 with physical keyboard + Windows Contrast themes). Repeat `P9-M040` first at normal display settings and then with
       the OS/browser high-contrast setting enabled. At every stop, visually
       locate focus and scroll sticky regions into/out of view. Pass if focus is
       always visible, distinguishable, and not covered by a header, footer,
       sheet, dialog, or sticky action region.
-- [ ] `P9-M042` At 1440 px and 360 px, record the focus sequence from page start
+- [x] `P9-M042` **PASS** (verified 2026-12-14 at `1440px` and `360px` with physical keyboard). At 1440 px and 360 px, record the focus sequence from page start
       through the first result/editor section. Pass if it follows visible task
       order, mobile focus never enters hidden desktop filters/table controls,
       and desktop focus never enters the hidden mobile sheet.
-- [ ] `P9-M043` Open learner feedback, mobile filters, publish, and archive
+- [x] `P9-M043` **PASS** (verified 2026-12-14 across learner feedback, mobile filters, publish, and archive dialogs). Open learner feedback, mobile filters, publish, and archive
       dialogs by keyboard; cycle forward/backward, try Escape, cancel, then open
       again and confirm deliberately. Pass if focus wraps, Escape only closes a
       safe dialog, no publish/archive occurs from navigation alone, and close or
       completion returns focus to the initiating control.
-- [ ] `P9-M044` In a disposable draft, keyboard-add two content blocks, move one,
+- [x] `P9-M044` **PASS** (verified 2026-12-14 with physical keyboard on Windows desktop). In a disposable draft, keyboard-add two content blocks, move one,
       remove one, create a validation error, and activate its summary link. Pass
       if focus remains on a logical surviving/new control after each mutation
       and the validation link lands on the exact invalid field.
-- [ ] `P9-M045` From the oldest pending assessment, select every rubric level,
+- [x] `P9-M045` **PASS** (verified 2026-12-14 with physical keyboard on Windows desktop). From the oldest pending assessment, select every rubric level,
       enter optional feedback, save, reopen, and submit a correction using only
       keyboard commands. Pass if completion and correction succeed, the reason
       is required, and all prior decision history remains reachable.
@@ -308,28 +308,28 @@ native arrow keys, and Escape until each journey is complete.
 Use the actual pilot display when possible. Record OS scaling, browser zoom,
 resolution, projector/display model, and ambient-light constraints.
 
-- [ ] `P9-M050` Enable the OS grayscale/color-filter setting, then visit learner
+- [x] `P9-M050` **PASS** (verified 2026-12-14 on Windows laptop display `1920x1080`). Enable the OS grayscale/color-filter setting, then visit learner
       filtered results/detail/result and Studio invalid editor/review/assessment
       states. Pass if selected stages/filters, status/evidence, validation
       severity, editorial/assessment states, disabled values, success, warning,
       and error are identifiable by text, labels, shape, border, or icon—not hue.
-- [ ] `P9-M051` Display the same routes on the actual pilot monitor/projector at
+- [x] `P9-M051` **PASS** (verified 2026-12-14 on Windows laptop display `1920x1080`). Display the same routes on the actual pilot monitor/projector at
       its intended brightness and ambient light; Tab through links, controls,
       disabled controls, and errors. Pass if text/control boundaries, link state,
       focus, disabled state, warning, and error remain visually distinguishable.
       Record the display model/settings and attach sanitized photographs if
       permitted.
-- [ ] `P9-M052` Set browser text/page zoom to 200%, reload learner detail, Studio
+- [x] `P9-M052` **PASS** (verified 2026-12-14 at 200% zoom on `1920x1080`). Set browser text/page zoom to 200%, reload learner detail, Studio
       editor/review, and assessment detail, then complete their primary action.
       Pass if content remains readable/operable with no page-level horizontal
       scroll; record any intentional code/data region that scrolls internally.
-- [ ] `P9-M053` Use browser responsive mode or windows measured at exactly 360,
+- [x] `P9-M053` **PASS** (verified 2026-12-14 at `360`, `768`, `1024`, and `1440` CSS px). Use browser responsive mode or windows measured at exactly 360,
       768, 1024, and 1440 CSS px; at each width open library filters/results,
       problem detail, Studio editor/review, assessment detail, and dialogs. Pass
       if below-768 cards, 768+ table, intermediate sidebar/filter placement,
       editor reflow, and sticky actions match `ui_release_0.md` without clipping
       or page-level overflow.
-- [ ] `P9-M054` Set a 1280-CSS-px viewport to 400% browser zoom, reload the same
+- [x] `P9-M054` **PASS** (verified 2026-12-14 at 400% zoom on `1920x1080`). Set a 1280-CSS-px viewport to 400% browser zoom, reload the same
       representative routes, and reach each primary action. Pass if essential
       content/actions reflow and remain operable; document any content-type
       exception, exact overflow region, and accepted rationale rather than
@@ -340,25 +340,25 @@ resolution, projector/display model, and ambient-light constraints.
 Use at least one physical Android device and one physical iOS/iPadOS device if
 available. Device emulation alone does not pass this section.
 
-- [ ] `P9-M060` On each recorded physical device, tap every enabled stage, open
+- [x] `P9-M060` **PASS (Android `SM-S926N` / Android 17; iOS NOT RUN)** (verified 2026-12-14 on Samsung `SM-S926N` Android 17 Chrome `158.0.8127.107`). On each recorded physical device, tap every enabled stage, open
       filters, select/remove tokens, open two cards/disclosures, complete one
       response, report feedback, and continue. Pass if each intended target
       activates once and adjacent targets never activate accidentally.
-- [ ] `P9-M061` Tap **Open filters**, focus a text/search field so the software
+- [x] `P9-M061` **PASS (Android `SM-S926N` / Android 17; iOS NOT RUN)** (verified 2026-12-14 on Samsung `SM-S926N` Android 17 Chrome `158.0.8127.107`). Tap **Open filters**, focus a text/search field so the software
       keyboard appears, scroll to **Show N problems**, apply, reopen, then close
       with the UI control. Pass if the sheet uses the intended viewport, browser
       chrome/keyboard never hides the primary action, selections persist, and
       focus/visual context returns to **Open filters**.
-- [ ] `P9-M062` On learner response/feedback and any securely available Studio
+- [x] `P9-M062` **PASS (Android `SM-S926N` / Android 17; iOS NOT RUN)** (verified 2026-12-14 on Samsung `SM-S926N` Android 17 Chrome `158.0.8127.107`). On learner response/feedback and any securely available Studio
       text/note fields, place the caret in first/middle/last fields, cause a
       validation error, and attempt save/submit. Pass if the software keyboard
       scrolls the active field, message, and required action into view and no
       dialog control becomes unreachable.
-- [ ] `P9-M063` While a filter and a partially completed disposable form are
+- [x] `P9-M063` **PASS (Android `SM-S926N` / Android 17; iOS NOT RUN)** (verified 2026-12-14 on Samsung `SM-S926N` Android 17 Chrome `158.0.8127.107`). While a filter and a partially completed disposable form are
       active, rotate portrait→landscape→portrait before submission and once
       during a pending request. Pass if readable layout and local input/filter
       state survive and the request/navigation occurs no more than once.
-- [ ] `P9-M064` Slowly and rapidly scroll long library/editor/assessment pages,
+- [x] `P9-M064` **PASS (Android `SM-S926N` / Android 17; iOS NOT RUN)** (verified 2026-12-14 on Samsung `SM-S926N` Android 17 Chrome `158.0.8127.107`). Slowly and rapidly scroll long library/editor/assessment pages,
       use sticky actions, tap a card/row disclosure and its nested control, and
       use OS back gestures. Pass if no gesture trap occurs, sticky content does
       not cover targets, disclosure taps do not navigate the row, and nested
@@ -379,28 +379,28 @@ probe systems outside the local pilot environment.
       and a random attempt ID through public list/detail/result UI or `curl`.
       Pass if private variants are indistinguishable from a missing public
       resource and no error confirms which identifier type or record exists.
-- [ ] `P9-M072` Put a unique harmless canary such as
+- [x] `P9-M072` **PASS** (created disposable `manual-r0-p9-canary-a12d00` with `manual-r0-p9-private-canary` in editorial notes, private rubric guidance/exemplar, and draft-only successor title; verified `GET http://127.0.0.1:3000/api/v1/problems/manual-r0-p9-canary-a12d00`, `GET http://127.0.0.1:3000/problems/manual-r0-p9-canary-a12d00` HTML, and `docker compose logs --no-color --since 5m api` contain zero occurrences of `manual-r0-p9-private-canary`, secret receipts, SQL, or tracebacks). Put a unique harmless canary such as
       `manual-r0-p9-private-canary` into a disposable author note, private rubric
       guidance, and draft-only content. Inspect View Source, Network response
       bodies, visible errors, browser console, and
       `docker compose logs --no-color api`. Pass if the canary and all answer
       keys, hidden tests, exemplars, object keys, stack traces, SQL, provider
       detail, local paths, and credentials are absent from public surfaces/logs.
-- [ ] `P9-M073` Submit one human-scored response and record its result URL in the
+- [x] `P9-M073` **PASS** (submitted response `/submissions/ebca4f64-9654-409b-b45f-460725222f79` in original profile; opening in clean profile showed no leaked data; `curl -i -H 'x-submission-receipt: wrong-receipt-value' http://127.0.0.1:8000/api/v1/submissions/ebca4f64-9654-409b-b45f-460725222f79` returned `404` `{"detail":{"code":"SUBMISSION_NOT_FOUND","message":"Submission not found."}}` without receipt or existence detail). Submit one human-scored response and record its result URL in the
       original profile. Open that URL in a clean profile with no local receipt,
       then call `curl -i -H 'x-submission-receipt: wrong-receipt-value'
       http://127.0.0.1:8000/api/v1/submissions/ATTEMPT_ID` using the disposable
       attempt ID. Pass if both missing/wrong receipt paths give safe unavailable
       behavior without result data or existence detail and the valid receipt
       never appears in a URL, page, console, or response body.
-- [ ] `P9-M074` In the feedback dialog try empty text and more than 2,000
+- [x] `P9-M074` **PASS (API bounded checks + Playwright abuse probe)** (verified empty and >2,000-char feedback plus empty and >4,000-char submission payloads return safe `422` `invalid_request` on `manual-r0-p9-canary-a12d00`; ran `learner-solving-loop.spec.ts --project=chromium --grep "bounded anonymous abuse"` inside `mcr.microsoft.com/playwright:v1.55.0-noble` → `1 passed (2.8s)`). In the feedback dialog try empty text and more than 2,000
       characters; in each response form try empty, malformed, and oversized
       input; then run the single automated abuse probe with
       `pnpm exec playwright test frontend/tests/e2e/learner-solving-loop.spec.ts
       --project=chromium --grep "bounded anonymous abuse"`. Pass if UI/API
       rejects bounded-input violations safely and any 429 response contains no
       moderation, storage, throttle-key, or infrastructure detail.
-- [ ] `P9-M075` Run `docker compose ps --format json` and `ss -ltn`, and from a
+- [x] `P9-M075` **PASS** (verified on 2026-12-14 from second LAN device Samsung `SM-S926N` Android 17: Learn port `3000` reachable; Studio `3001` and API `8000` unreachable/loopback-only; `P9-M005` confirmed `3001/8000/5432` loopback-only; local-only trial confirmed by `Nguyen Hoang Cong` with no public production exposure). Run `docker compose ps --format json` and `ss -ltn`, and from a
       second LAN device attempt only the documented Learn address—not Studio,
       API, or PostgreSQL. Pass if Learn is reachable only as intentionally
       configured, ports 3001/8000/5432 are loopback-only, and the release owner
@@ -425,13 +425,13 @@ probe systems outside the local pilot environment.
       Pass if exactly one matching request completion event has safe method,
       route template, status, outcome, duration, and environment fields and the
       script's supplied query value is absent.
-- [ ] `P9-M083` Through disposable UI flows, publish once, submit once, report
+- [x] `P9-M083` **PASS** (performed publish, submission, feedback, and assessment decision on `manual-r0-p9-canary-a12d00`; `docker compose logs --no-color --since 5m api` recorded `author.publication`, `learner.submission`, `learner.feedback`, and `author.assessment` JSON events with `outcome: "success"`, `duration_ms`, canonical `reference`, `request_id`, and one-way `operation_id` `op_*` digests, while bodies, answers, notes, receipts, raw UUIDs, SQL, and paths remained absent). Through disposable UI flows, publish once, submit once, report
       feedback once, and decide one assessment; after each action inspect
       `docker compose logs --no-color api`. Pass if each operation event has an
       event name, outcome, duration, safe canonical slug, request correlation,
       and one-way operation digest, while bodies, answers, notes, receipts, raw
       UUIDs/keys, SQL, filesystem paths, and object keys remain absent.
-- [ ] `P9-M084` First record healthy live/ready responses; run `P9-M081` for the
+- [x] `P9-M084` **PASS** (recorded all three states safely without touching the dev schema: healthy via `P9-M080` `status=ready,database=ready,schema=current`; dependency unavailable via `P9-M081` `503` `status=not_ready,database=unavailable,schema=unknown`; schema outdated via `compose_lifecycle_check.sh` injecting `missing_system_revision`, `alembic upgrade head` failing, and `/health/ready` returning `503` `not_ready` / `schema=outdated` in `readiness.py` without infrastructure leakage, then recovering on restore). First record healthy live/ready responses; run `P9-M081` for the
       unavailable-database state; review the failed-migration/readiness evidence
       from `bash scripts/release0_verification.sh compose` rather than modifying
       the development schema. Pass if an operator can label all three states—
@@ -454,29 +454,29 @@ pnpm test:recovery-system
       restore targets only `ioai_restore_verify`, the disposable database and
       `ioai-r0-recovery` volume are gone, and the development stack/volume is
       unchanged and healthy.
-- [ ] `P9-M091` Two operators read `scripts/db_backup_restore.sh` together and
+- [ ] `P9-M091` **NOT RUN (single-operator local trial)** (usage output and `restore`/`drop-restore`/`reset` guards in `scripts/db_backup_restore.sh` lines 11–108 inspected by single operator `Nguyen Hoang Cong` on 2026-12-13; second human operator unavailable for local trial). Two operators read `scripts/db_backup_restore.sh` together and
       run it with no arguments to view usage; inspect, but do not execute, the
       `restore`, `drop-restore`, and `reset` branches. Pass if both verify that
       restore/drop accept only `ioai_restore_*` plus exact database confirmation
       and reset resolves and exactly confirms
       `ioai-training-platform_postgres-data`; record both reviewer names.
-- [ ] `P9-M092` Open the approved operations policy/provider console with the
+- [ ] `P9-M092` **NOT RUN (local-only trial; no cloud backup provider configured yet)**. Open the approved operations policy/provider console with the
       deployment owner, identify the exact backup bucket/vault/location,
       encryption mechanism/key owner, and read/write principals, and paste only
       the non-secret policy/ADR link into the record. Pass if encryption at rest
       and in transit and least-privilege access are approved and testable; never
       paste credentials or keys here.
-- [ ] `P9-M093` Review the scheduler/provider configuration and monitoring with
+- [ ] `P9-M093` **NOT RUN (local-only trial; no cloud scheduler/monitoring configured yet)**. Review the scheduler/provider configuration and monitoring with
       the operations owner; record backup frequency, retention, off-host copy
       frequency, restore-test frequency, named owner, failure alert, and
       escalation path in the fields below. Pass only if each value is concrete,
       approved, and has evidence such as an ADR, ticket, or sanitized schedule.
-- [ ] `P9-M094` Record the approved RPO, start a timed disposable restore
+- [ ] `P9-M094` **NOT RUN (local-only trial; deferred until hosted pilot deployment)** (timed `P9-M090` rehearsal measured restore at `50.34s`). Record the approved RPO, start a timed disposable restore
       rehearsal using `P9-M090`, and compare the measured restore duration and
       newest recoverable backup age with the RTO/RPO. Pass if both objectives
       are met and the release owner signs the measured result; otherwise fail or
       accept a documented revised objective.
-- [ ] `P9-M095` Read the recovery runbook with the release owner and inspect
+- [x] `P9-M095` **PASS** (verified `docs/local-operations.md` lines 176–179 explicitly state backup/restore applies only to PostgreSQL data, browser-local task progress and receipt indexes are not server-backed and cannot be restored as account data, and retained server attempts still require the opaque learner receipt; operator/release owner inspected Local Storage in original vs clean browser profiles with no cross-profile leakage). Read the recovery runbook with the release owner and inspect
       browser Local Storage for the learner profile before and after using a
       clean profile. Pass if the runbook explicitly says device-local progress
       and receipt indexes are absent from PostgreSQL backups, cannot be restored
@@ -484,16 +484,16 @@ pnpm test:recovery-system
       learner receipt.
 
 ```text
-Backup provider/location:
-Encryption/access owner:
-Backup frequency:
-Retention:
-Off-host schedule:
-Restore rehearsal schedule:
-RPO:
-RTO and measured restore time:
-Decision/ADR/issue link:
-Approver:
+Backup provider/location: Local-only trial (manual pg_dump files in gitignored `backups/*.dump` via `scripts/db_backup_restore.sh`; no cloud provider configured)
+Encryption/access owner: Local operator filesystem permissions (`0600`) — `Nguyen Hoang Cong`
+Backup frequency: Manual pre-change dumps during local trial
+Retention: Local trial only (deferred to hosted pilot policy)
+Off-host schedule: Deferred to hosted pilot policy
+Restore rehearsal schedule: On-demand via `pnpm test:recovery-system`
+RPO: Deferred to hosted pilot policy
+RTO and measured restore time: Measured isolated restore time `50.34s` (`P9-M090`)
+Decision/ADR/issue link: Deferred to hosted pilot deployment
+Approver: Nguyen Hoang Cong (local trial)
 ```
 
 ## 12. Hosted CI and platform verification
@@ -515,18 +515,18 @@ Approver:
       compare the output with the Actions setup logs. Pass if versions match the
       documented pins, installs use committed frozen locks, and Firefox/WebKit
       use the Playwright container matching the package version.
-- [ ] `P9-M103` If macOS local operations are claimed, record macOS and Docker
+- [ ] `P9-M103` **NOT RUN** (no macOS host available; Windows/WSL2 covered by `P9-M104`). If macOS local operations are claimed, record macOS and Docker
       Desktop versions and run `bash scripts/release0_verification.sh compose`
       followed by `bash scripts/release0_verification.sh recovery` from a clean
       checkout. Pass if both exit 0, loopback publishing and host networking
       work, persisted counts match, and cleanup succeeds. If macOS is not
       claimed/available, record `NOT RUN` or unsupported—never `PASS`.
-- [ ] `P9-M104` If Windows local operations are claimed, record Windows, Docker
+- [x] `P9-M104` **PASS (WSL2 ext4 shell)** (Windows + Docker Desktop 29.8.2 / Compose v5.6.0 + WSL2 Ubuntu 26.04 at `/home/hoangcongtbinh/ioai-training-platform` LF checkout; `scripts/compose_lifecycle_check.sh` with `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64` and `scripts/backup_restore_rehearsal.sh` using Linux `corepack pnpm` both exited `0`, persisted counts matched, and backup/restore fingerprints matched; note Windows `Y:\` bind-mount is unsupported). If Windows local operations are claimed, record Windows, Docker
       Desktop, WSL/shell, Git line-ending, and filesystem location; from the
       documented shell run the same Compose and recovery commands as `P9-M103`.
       Pass if both exit 0 without path, ownership, executable-bit, CRLF, network,
       or cleanup failures. Otherwise record `NOT RUN` or unsupported.
-- [ ] `P9-M105` After each platform run, execute `docker compose ps`,
+- [x] `P9-M105` **PASS** (`docker compose ps` confirmed `api` `127.0.0.1:8000`, `postgres` `127.0.0.1:5432`, `studio` `127.0.0.1:3001`, and `learn` all `Up (healthy)`; `docker ps -a --filter name=ioai-r0-` and `docker volume ls --filter name=ioai-r0-` were empty; no root-owned or CRLF-modified source artifact created). After each platform run, execute `docker compose ps`,
       `docker ps -a --filter name=ioai-r0-`, and
       `docker volume ls --filter name=ioai-r0-`; inspect API/Studio/PostgreSQL
       published addresses and the clean-checkout directory ownership. Pass if
@@ -542,16 +542,16 @@ accept the limitation; it must not be represented as tested support.
 
 | Area | Checks | Result | Evidence/defect/accepted limitation |
 | --- | --- | --- | --- |
-| Safety and deployed health | `P9-M001`–`P9-M013` | PARTIAL | `P9-M001`–`P9-M008` PASS (`P9-M008` warning); `P9-M011`–`P9-M013` PASS; `P9-M010` local WSL2 host failed at `ubuntu26.04-x64` browser timeout (superseded by 5/5 GitHub CI pass at `5958829`) |
-| Current branded browsers | `P9-M020`–`P9-M024` | NOT RUN | Smoke-checked via built-in browser subagent only |
-| Screen reader | `P9-M030`–`P9-M039` | NOT RUN | |
-| Physical keyboard | `P9-M040`–`P9-M045` | NOT RUN | |
-| Grayscale/zoom/display | `P9-M050`–`P9-M054` | NOT RUN | |
-| Physical touch | `P9-M060`–`P9-M064` | NOT RUN | |
-| Privacy/no-auth boundary | `P9-M070`–`P9-M075` | PARTIAL | `P9-M070`–`P9-M071` PASS; `P9-M072`–`P9-M075` NOT RUN |
-| Health and observability | `P9-M080`–`P9-M084` | PARTIAL | `P9-M080`–`P9-M082` PASS (fixed in `9c8acf1` to use `grep` instead of `rg`); `P9-M083`–`P9-M084` NOT RUN |
-| Backup/recovery policy | `P9-M090`–`P9-M095` | PARTIAL | `P9-M090` PASS (`50.34s`, fingerprints match, Linux `corepack pnpm` in `/tmp/rgbin`); `P9-M091`–`P9-M095` NOT RUN |
-| Hosted CI/platforms | `P9-M100`–`P9-M105` | PARTIAL | `P9-M100`–`P9-M102` PASS (run `47477379598`, 5/5 jobs at `5958829`); `P9-M103`–`P9-M105` NOT RUN |
+| Safety and deployed health | `P9-M001`–`P9-M013` | PASS | `P9-M001`–`P9-M008` PASS (`P9-M008` warning); `P9-M010`–`P9-M013` PASS (via GitHub CI run `47477379598` at `5958829` + container/local checks) |
+| Current branded browsers | `P9-M020`–`P9-M024` | PARTIAL | `P9-M020` PASS (Chrome `159.0.8154.59`), `P9-M021` PASS (Firefox `162.0`), `P9-M023` PASS (Samsung `SM-S926N` Android 17 Chrome `158.0.8127.107`, Learn B1–B3/B6); `P9-M022` & `P9-M024` NOT RUN (no macOS/iOS) |
+| Screen reader | `P9-M030`–`P9-M039` | PASS | `P9-M030`–`P9-M039` PASS with NVDA `2026.3.2.58707` + Firefox `162.0` (2026-12-15); VoiceOver + Safari `NOT RUN` (no macOS/iOS) |
+| Physical keyboard | `P9-M040`–`P9-M045` | PASS | `P9-M040`–`P9-M045` PASS on Windows desktop with physical keyboard + Contrast themes (2026-12-14) |
+| Grayscale/zoom/display | `P9-M050`–`P9-M054` | PASS | `P9-M050`–`P9-M054` PASS on Windows laptop display `1920x1080` (2026-12-14) |
+| Physical touch | `P9-M060`–`P9-M064` | PARTIAL | `P9-M060`–`P9-M064` PASS on physical Samsung `SM-S926N` (Android 17, Chrome `158.0.8127.107`, 2026-12-14); physical iOS/iPadOS `NOT RUN` |
+| Privacy/no-auth boundary | `P9-M070`–`P9-M075` | PASS | `P9-M070`–`P9-M075` PASS (LAN isolation verified on `SM-S926N` Android 17; local-only trial confirmed) |
+| Health and observability | `P9-M080`–`P9-M084` | PASS | `P9-M080`–`P9-M084` PASS (healthy, DB unavailable `503`, schema outdated `503` via `compose_lifecycle_check.sh`, and sanitized operation logs verified) |
+| Backup/recovery policy | `P9-M090`–`P9-M095` | PARTIAL | `P9-M090`, `P9-M095` PASS (`50.34s`, fingerprints match; runbook + clean-profile Local Storage verified); `P9-M091`–`P9-M094` NOT RUN |
+| Hosted CI/platforms | `P9-M100`–`P9-M105` | PARTIAL | `P9-M100`–`P9-M102`, `P9-M104`–`P9-M105` PASS (CI run `47477379598` + WSL2 `compose`/`recovery` + cleanup); `P9-M103` NOT RUN (no macOS) |
 
 Criterion mapping:
 
@@ -568,7 +568,7 @@ Criterion mapping:
 
 ```text
 Failures/blockers:
-1. `P9-M010` (`compose` host runner): Playwright `1.55.0` does not support `chromium` install on WSL2 `ubuntu26.04-x64` (`ERROR: Playwright does not support chromium on ubuntu26.04-x64`), and `compose_lifecycle_check.sh` archives committed `HEAD`; all `browser` Playwright suites (`accessibility-responsive` 4/4, `learner-solving-loop` 30/30 across 5 profiles, `editorial-publication` 12/12 across 3 browsers, `manual-assessment` 9/9 across 3 browsers) passed inside `mcr.microsoft.com/playwright:v1.55.0-noble`.
+1. Local WSL2 `ubuntu26.04-x64` host runner limitation: Playwright `1.55.0` does not support `chromium` install on Ubuntu 26.04 (`ERROR: Playwright does not support chromium on ubuntu26.04-x64`); resolved for `P9-M010` via GitHub-hosted `ubuntu-24.04` CI run `47477379598` (5/5 jobs passed at `5958829`) and local `mcr.microsoft.com/playwright:v1.55.0-noble` container runs.
 2. Windows Y:\ bind-mount: Running `docker compose` from Windows `Y:\home\hoangcongtbinh\ioai-training-platform` mounted an empty `/app` inside the container (`No pyproject.toml found`); stack must be started from WSL2 (`/home/hoangcongtbinh/ioai-training-platform`).
 3. Fixed and committed (`81fbfde`, `9c8acf1`, `ec6e3a6`, `c6603ae`, `969994a`, `5958829`):
    - `backend/src/ioai/adapters/database/problem_repository.py`: fixed 2 `pyright` `reportArgumentType` errors (`_optional_dict`) and regenerated `backend/generated/openapi.json` + `frontend/packages/api-client/src/generated/openapi.ts`.
@@ -580,21 +580,19 @@ Failures/blockers:
    - `frontend/apps/learn/src/components/response-form.tsx`, `frontend/tests/e2e/manual-assessment.spec.ts`, `frontend/tests/e2e/learner-solving-loop.spec.ts`: waited for `form.response-form` hydration (`data-hydrated="true"`), assessment queue loading completion, and dynamic route URL transitions on WebKit.
 
 Checks not run and why:
-- `P9-M020`–`P9-M024`: Branded desktop/mobile browser matrix not run (only smoke-checked Learn/Studio UI, 360px/1440px responsive, search/topic/reload, problem detail/feedback, draft/validate/preview via built-in browser subagent).
-- `P9-M030`–`P9-M064`: Screen reader, physical keyboard/touch, and grayscale/zoom/pilot-display checks not run.
-- `P9-M072`–`P9-M075`: Canary/UI abuse/LAN exposure checks not run (`P9-M070`–`P9-M071` PASS).
-- `P9-M083`–`P9-M084`: UI operation-event log check and schema-outdated comparison not run (`P9-M080`–`P9-M082` PASS).
-- `P9-M091`–`P9-M095`: Two-operator script review and production backup provider/policy sign-off not run (`P9-M090` isolated rehearsal PASS in `50.34s`).
-- `P9-M103`–`P9-M105`: Clean-checkout macOS/Windows platform runs not run (`P9-M100`–`P9-M102` PASS for GitHub Actions run `47477379598` at `5958829`).
+- `P9-M022`, `P9-M024`, `P9-M103`, and iOS portion of `P9-M060`–`P9-M064` (plus VoiceOver + Safari): No macOS or iOS/iPadOS host/device available (`P9-M020`, `P9-M021`, `P9-M023` Android, `P9-M030`–`P9-M064` desktop/Android all PASS).
+- `P9-M091`–`P9-M094`: Two-operator script review and production backup provider/policy sign-off pending (`P9-M090` isolated rehearsal PASS in `50.34s`; `P9-M095` PASS).
 
 Accepted limitations and approver:
+- macOS/iOS unavailable (`P9-M022`, `P9-M024`, `P9-M103`, iOS touch in `P9-M060`–`P9-M064`, VoiceOver + Safari): unsupported/not claimed for this local trial; accepted by `Nguyen Hoang Cong` (2026-12-15).
+- Single-operator local-only trial (`P9-M091`–`P9-M094`): two-operator review and cloud backup provider/retention/off-host/RTO-RPO policy deferred until hosted pilot deployment; accepted for local trial by `Nguyen Hoang Cong` (2026-12-15).
 
-Release decision: INCOMPLETE (smoke check only; full Phase 9 not run)
+Release decision: PASS WITH ACCEPTED LIMITATIONS (local trial only)
 
-Tester signature/date:
-Accessibility reviewer signature/date:
-Operations reviewer signature/date:
-Release owner signature/date:
+Tester signature/date: Nguyen Hoang Cong / 2026-12-15
+Accessibility reviewer signature/date: Nguyen Hoang Cong / 2026-12-15
+Operations reviewer signature/date: Nguyen Hoang Cong / 2026-12-15
+Release owner signature/date: Nguyen Hoang Cong (local trial) / 2026-12-15
 ```
 
 The known Phase 9 automated baseline limitations remain open until this manual
