@@ -6,6 +6,7 @@ import RootLayout from '../app/layout';
 
 const mockRefresh = vi.fn();
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/problems',
   useRouter: () => ({ refresh: mockRefresh }),
 }));
 

@@ -16,9 +16,18 @@ describe('StudioHeader responsive navigation', () => {
     render(<StudioHeader />);
 
     expect(screen.getByRole('link', { name: 'IOAI Studio' })).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: 'Problems' }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByRole('link', { name: 'Assessment queue' }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByRole('link', { name: 'Home' }).length).toBeGreaterThanOrEqual(1);
+    const problemsLink = screen.getByRole('link', { name: 'Problems' });
+    const assessmentsLink = screen.getByRole('link', { name: 'Assessment queue' });
+    expect(problemsLink.getAttribute('aria-current')).toBe('page');
+    expect(problemsLink.className).toContain('active');
+    expect(assessmentsLink.getAttribute('aria-current')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Home' })).toBeNull();
+
+    mockPathname.mockReturnValue('/author/assessments');
+    render(<StudioHeader />);
+    const assessmentsLinks = screen.getAllByRole('link', { name: 'Assessment queue' });
+    expect(assessmentsLinks[1]?.getAttribute('aria-current')).toBe('page');
+    expect(assessmentsLinks[1]?.className).toContain('active');
   });
 
   it('toggles mobile popup menu on hamburger button click and supports Escape key', () => {
@@ -54,7 +63,7 @@ describe('StudioHeader responsive navigation', () => {
     expect(screen.queryByRole('menu', { name: 'Mobile navigation' })).toBeNull();
   });
 
-  it('hides Problems, Assessment queue, and Home links and renders problem ID chip with copy button in preview route', () => {
+  it('hides Problems and Assessment queue links and renders problem ID chip with copy button in preview route', () => {
     mockPathname.mockReturnValue('/author/problems/1e8cf25c-problem/preview');
     render(<StudioHeader />);
 

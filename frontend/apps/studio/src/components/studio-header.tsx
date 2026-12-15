@@ -14,6 +14,8 @@ export function StudioHeader() {
 
   const isPreviewPage = Boolean(pathname && pathname.endsWith('/preview'));
   const previewProblemId = isPreviewPage ? pathname?.split('/')[3] : null;
+  const isProblemsActive = Boolean(pathname?.startsWith('/author/problems') && !isPreviewPage);
+  const isAssessmentsActive = Boolean(pathname?.startsWith('/author/assessments'));
 
   const isEditorPage = Boolean(
     pathname &&
@@ -103,11 +105,21 @@ export function StudioHeader() {
           <>
             {/* Desktop navigation links */}
             <div className="studio-nav-links">
-              <Link href="/author/problems" className="studio-nav-link">Problems</Link>
+              <Link
+                aria-current={isProblemsActive ? 'page' : undefined}
+                className={`studio-nav-link${isProblemsActive ? ' active' : ''}`}
+                href="/author/problems"
+              >
+                Problems
+              </Link>
               <span className="studio-nav-divider" aria-hidden="true">•</span>
-              <Link href="/author/assessments" className="studio-nav-link">Assessment queue</Link>
-              <span className="studio-nav-divider" aria-hidden="true">•</span>
-              <Link href="/" className="studio-nav-link">Home</Link>
+              <Link
+                aria-current={isAssessmentsActive ? 'page' : undefined}
+                className={`studio-nav-link${isAssessmentsActive ? ' active' : ''}`}
+                href="/author/assessments"
+              >
+                Assessment queue
+              </Link>
             </div>
 
             {/* Mobile hamburger toggle button */}
@@ -138,28 +150,22 @@ export function StudioHeader() {
               >
                 <div className="studio-mobile-popup-inner">
                   <Link
+                    aria-current={isProblemsActive ? 'page' : undefined}
                     href="/author/problems"
-                    className="studio-mobile-nav-link"
+                    className={`studio-mobile-nav-link${isProblemsActive ? ' active' : ''}`}
                     onClick={closeMenu}
                     role="menuitem"
                   >
                     Problems
                   </Link>
                   <Link
+                    aria-current={isAssessmentsActive ? 'page' : undefined}
                     href="/author/assessments"
-                    className="studio-mobile-nav-link"
+                    className={`studio-mobile-nav-link${isAssessmentsActive ? ' active' : ''}`}
                     onClick={closeMenu}
                     role="menuitem"
                   >
                     Assessment queue
-                  </Link>
-                  <Link
-                    href="/"
-                    className="studio-mobile-nav-link"
-                    onClick={closeMenu}
-                    role="menuitem"
-                  >
-                    Home
                   </Link>
                 </div>
               </div>

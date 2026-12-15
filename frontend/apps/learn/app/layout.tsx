@@ -1,6 +1,6 @@
 import type { Viewport } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { LearnHeader } from '../src/components/learn-header';
 import './globals.css';
 
 export const viewport: Viewport = {
@@ -21,13 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <header>
-          <nav aria-label="Primary">
-            <Link href="/problems">IOAI Learn</Link>
-            <span>•</span>
-            <Link href="/">Home</Link>
-          </nav>
-        </header>
+        <LearnHeader />
         <main id="main-content">{children}</main>
       </body>
     </html>
