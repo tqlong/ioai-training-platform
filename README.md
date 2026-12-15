@@ -93,7 +93,8 @@ available.
 
 ## Setup status
 
-The executable foundation and canonical vocabulary vertical slice are
-implemented. The vocabulary APIs and generated packages are foundations for the
-author editor in Phase 6 and learner discovery UI in Phase 7; Phase 5 does not
-claim those screens are complete.
+Release 0 is implemented as the editorial pilot across `backend`,
+`frontend/apps/learn`, and `frontend/apps/studio`, backed by PostgreSQL and
+seeded with 30 curated `AI_1_FOUNDATIONS` pilot problems via
+`bash scripts/pilot_reset_and_seed.sh`. See `docs/local-operations.md` for
+local startup, backup/restore, and pilot deployment guidance.

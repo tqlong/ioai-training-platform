@@ -1372,36 +1372,36 @@ not claim retroactive red-green evidence.
 
 ## Phase 10 — Refactor and release readiness
 
-- [ ] **R0-100 — Refactor backend boundaries with tests green.** Remove
+- [x] **R0-100 — Refactor backend boundaries with tests green.** Remove
   duplication and framework leakage, tighten ports and names, simplify
   transactions and error mapping, delete dead code, and keep the full backend
   suite green after each small change. Suggested commit:
   `refactor(backend): clarify release 0 boundaries`.
-- [ ] **R0-101 — Refactor frontend boundaries with tests green.** Consolidate
+- [x] **R0-101 — Refactor frontend boundaries with tests green.** Consolidate
   genuinely shared primitives, remove duplicated contract types and brittle
   state, simplify components/hooks, and keep unit/E2E tests green. Suggested
   commit: `refactor(frontend): simplify release 0 interfaces`.
-- [ ] **R0-102 — Tune critical queries and page performance.** Measure before
+- [x] **R0-102 — Tune critical queries and page performance.** Measure before
   changing; add justified PostgreSQL indexes, eliminate avoidable query or render
   work, verify pagination and loading behavior, and record results against the
   requirements budget. Suggested commit:
   `perf(release): meet release 0 performance budget`.
-- [ ] **R0-103 — Rehearse backup, restore, and failure recovery.** Verify
+- [x] **R0-103 — Rehearse backup, restore, and failure recovery.** Verify
   PostgreSQL backup/restore for representative content, document recovery of
   failed publication/autosave scenarios, and keep secrets and user data out of
   fixtures and logs. Suggested commit:
   `docs(operations): add release 0 recovery runbook`.
-- [ ] **R0-104 — Finalize developer and operator documentation.** Update README,
+- [x] **R0-104 — Finalize developer and operator documentation.** Update README,
   environment reference, Compose commands, migrations, vocabulary sync,
   OpenAPI/client generation, test commands, seed workflow, troubleshooting, and
   pilot deployment guidance. Suggested commit:
   `docs(release): finalize release 0 runbook`.
-- [ ] **R0-105 — Run the full release candidate gate.** From a clean checkout,
+- [x] **R0-105 — Run the full release candidate gate.** From a clean checkout,
   install from both lockfiles, start Docker Compose, migrate and seed, run all
   format/lint/type/unit/integration/E2E/build checks, inspect migration and
   contract drift, and record exact results in a release checklist. Suggested
   commit: `chore(release): record release 0 verification`.
-- [ ] **R0-106 — Complete pilot acceptance review.** Trace every accepted user
+- [x] **R0-106 — Complete pilot acceptance review.** Trace every accepted user
   story to passing evidence, record deferred items without silently expanding
   scope, verify 20–30 reviewed problems and feedback collection, update all
   documents, and mark Release 0 ready for the 10–20 learner/teacher pilot.

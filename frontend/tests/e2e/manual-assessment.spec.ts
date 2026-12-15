@@ -75,7 +75,7 @@ test('runs the snapshot-bound human queue, result, and correction journey', asyn
   await expect(page.getByText('Assessment saved.')).toBeVisible();
 
   await page.goto(`${learnBase}/submissions`);
-  await page.locator(`a[href="/submissions/${first.attempt_id}"]`).click();
+  await page.locator(`a[href="/submissions/${first.attempt_id}"]`, { hasText: 'View result' }).click();
   await expect(page).toHaveURL(new RegExp(`/submissions/${first.attempt_id}$`), { timeout: 15_000 });
   await expect(page.getByText('Passed', { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Rubric result' })).toBeVisible();
